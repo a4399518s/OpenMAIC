@@ -1,7 +1,9 @@
 /**
  * Director Prompt Builder
+ * 导演提示词构建器
  *
  * Constructs the system prompt for the director agent that decides
+ * 构建导演代理的系统提示词，决定在多代理对话中下一个应回复的代理
  * which agent should respond next in a multi-agent conversation.
  */
 

@@ -1,8 +1,11 @@
 /**
  * PBL Generation System Prompt
+ * PBL项目式学习系统提示词
  *
  * Migrated from PBL-Nano's anything2pbl_nano.ts systemPrompt.
+ * 继承自PBL-Nano的anything2pbl_nano.ts系统提示词
  * Enhanced with multi-language support and configurable parameters.
+ * 增强了多语言支持和可配置参数功能
  */
 
 export interface PBLSystemPromptConfig {

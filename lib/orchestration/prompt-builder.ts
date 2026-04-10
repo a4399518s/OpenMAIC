@@ -1,7 +1,9 @@
 /**
  * Prompt Builder for Stateless Generation
+ * 无状态生成的提示词构建器
  *
  * Builds system prompts and converts messages for the LLM.
+ * 构建系统提示词并将消息转换为LLM可用的格式
  */
 
 import type { StatelessChatRequest } from '@/lib/types/chat';
