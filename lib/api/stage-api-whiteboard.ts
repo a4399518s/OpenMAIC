@@ -1,8 +1,11 @@
 /**
  * Stage API - Whiteboard Management
+ * 白板管理
  *
  * Factory function that creates the whiteboard namespace of the Stage API.
+ * 工厂函数，创建Stage API的白板命名空间。
  * Handles whiteboard CRUD and whiteboard element operations.
+ * 处理白板的CRUD和白板元素操作。
  */
 
 import type { Whiteboard } from '@/lib/types/stage';
@@ -12,6 +15,7 @@ import { generateId } from './stage-api-defaults';
 
 /**
  * Create the whiteboard management API
+ * 创建白板管理API
  *
  * @param store - Zustand store instance
  * @returns Whiteboard namespace API
@@ -20,6 +24,7 @@ export function createWhiteboardAPI(store: StageStore) {
   const whiteboardAPI = {
     /**
      * Create a whiteboard
+     * 创建白板
      *
      * @returns Whether successful
      */
@@ -51,6 +56,7 @@ export function createWhiteboardAPI(store: StageStore) {
 
     /**
      * Get a whiteboard
+     * 获取白板
      *
      * @returns The most recently created whiteboard object
      */
@@ -68,6 +74,7 @@ export function createWhiteboardAPI(store: StageStore) {
 
     /**
      * Update a whiteboard
+     * 更新白板
      *
      * @param updates - Fields to update
      * @param whiteboardId - Whiteboard ID
@@ -93,6 +100,7 @@ export function createWhiteboardAPI(store: StageStore) {
 
     /**
      * Delete a whiteboard
+     * 删除白板
      *
      * @param whiteboardId - Whiteboard ID
      * @returns Whether successful
@@ -112,6 +120,7 @@ export function createWhiteboardAPI(store: StageStore) {
 
     /**
      * Get all whiteboards
+     * 获取所有白板
      *
      * @returns List of all whiteboards
      */
@@ -126,6 +135,7 @@ export function createWhiteboardAPI(store: StageStore) {
 
     /**
      * Get a whiteboard element
+     * 获取白板元素
      *
      * @param elementId - Element ID
      * @param whiteboardId - Whiteboard ID
@@ -147,6 +157,7 @@ export function createWhiteboardAPI(store: StageStore) {
 
     /**
      * Add a whiteboard element
+     * 添加白板元素
      *
      * @param element - Element object
      * @param whiteboardId - Whiteboard ID
@@ -179,6 +190,7 @@ export function createWhiteboardAPI(store: StageStore) {
 
     /**
      * Delete a whiteboard element
+     * 删除白板元素
      *
      * @param elementId - Element ID
      * @param whiteboardId - Whiteboard ID
@@ -207,6 +219,7 @@ export function createWhiteboardAPI(store: StageStore) {
 
     /**
      * Update a whiteboard element
+     * 更新白板元素
      *
      * @param element - Element object
      * @param whiteboardId - Whiteboard ID
@@ -235,6 +248,7 @@ export function createWhiteboardAPI(store: StageStore) {
 
     /**
      * Get whiteboard element list
+     * 获取白板元素列表
      *
      * @param whiteboardId - Whiteboard ID
      * @returns Element list

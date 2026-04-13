@@ -1,10 +1,15 @@
 /**
  * Issueboard MCP - Manages issues and workflow during PBL generation.
+ * 任务看板MCP - 在PBL生成过程中管理任务和工作流。
  *
  * Migrated from PBL-Nano. Key changes:
+ * 从PBL-Nano迁移。主要变化：
  * - No Anthropic SDK dependency (initialize_question_agent removed)
+ * - 无Anthropic SDK依赖（已移除initialize_question_agent）
  * - Question agent initialization is handled by generate-pbl.ts post-processing
+ * - 问答Agent初始化由generate-pbl.ts后处理负责
  * - Operates directly on a shared PBLProjectConfig
+ * - 直接在共享的PBLProjectConfig上操作
  */
 
 import type { PBLProjectConfig, PBLIssue, PBLToolResult } from '../types';
@@ -105,6 +110,7 @@ export class IssueboardMCP {
     this.config.issueboard.issues.push(newIssue);
 
     // Auto-create question and judge agents
+    // 自动创建问答Agent和评判Agent
     this.agentMCP.createAgent({
       name: questionAgentName,
       system_prompt: getQuestionAgentPrompt(this.language),
@@ -189,6 +195,7 @@ export class IssueboardMCP {
     }
     this.config.issueboard.issues.splice(index, 1);
     // Remove child issues
+    // 移除子任务
     this.config.issueboard.issues = this.config.issueboard.issues.filter(
       (i) => i.parent_issue !== issueId,
     );
@@ -209,6 +216,7 @@ export class IssueboardMCP {
       reordered.push(issue);
     }
     // Append any issues not in the reorder list
+    // 追加不在重新排序列表中的任务
     for (const issue of this.config.issueboard.issues) {
       if (!issueIds.includes(issue.id)) {
         reordered.push(issue);
@@ -220,6 +228,7 @@ export class IssueboardMCP {
 
   activateNextIssue(): PBLToolResult {
     // Deactivate current
+    // 停用当前任务
     const current = this.config.issueboard.issues.find((i) => i.is_active);
     if (current) {
       current.is_active = false;
@@ -227,6 +236,7 @@ export class IssueboardMCP {
     }
 
     // Find next incomplete issue
+    // 查找下一个未完成的任务
     const next = this.config.issueboard.issues
       .filter((i) => !i.is_done)
       .sort((a, b) => a.index - b.index)[0];

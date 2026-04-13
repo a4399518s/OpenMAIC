@@ -1,10 +1,10 @@
 /**
  * Simplified prompt system type definitions
+ * 简化的提示系统类型定义
  */
 
-/**
- * Prompt template identifier
- */
+/** Prompt template identifier */
+// 提示模板标识符
 export type PromptId =
   | 'requirements-to-outlines'
   | 'web-search-query-rewrite'
@@ -19,11 +19,13 @@ export type PromptId =
 
 /**
  * Snippet identifier
+ * 代码片段标识符
  */
 export type SnippetId = 'json-output-rules' | 'element-types' | 'action-types';
 
 /**
  * Loaded prompt template
+ * 已加载的提示模板
  */
 export interface LoadedPrompt {
   id: PromptId;

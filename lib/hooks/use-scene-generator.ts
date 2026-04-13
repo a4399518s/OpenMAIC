@@ -58,7 +58,8 @@ function getApiHeaders(): HeadersInit {
   };
 }
 
-/** Call POST /api/generate/scene-content (step 1) */
+/** 调用 POST /api/generate/scene-content (第一步) */
+// Call POST /api/generate/scene-content (step 1)
 async function fetchSceneContent(
   params: {
     outline: SceneOutline;
@@ -91,7 +92,8 @@ async function fetchSceneContent(
   return response.json();
 }
 
-/** Call POST /api/generate/scene-actions (step 2) */
+/** 调用 POST /api/generate/scene-actions (第二步) */
+// Call POST /api/generate/scene-actions (step 2)
 async function fetchSceneActions(
   params: {
     outline: SceneOutline;
@@ -119,7 +121,8 @@ async function fetchSceneActions(
   return response.json();
 }
 
-/** Generate TTS for one speech action and store in IndexedDB */
+/** 为一个语音动作生成TTS并存储在IndexedDB中 */
+// Generate TTS for one speech action and store in IndexedDB
 export async function generateAndStoreTTS(
   audioId: string,
   text: string,
@@ -170,7 +173,8 @@ export async function generateAndStoreTTS(
   });
 }
 
-/** Generate TTS for all speech actions in a scene. Returns result. */
+/** 为场景中所有语音动作生成TTS。返回结果。 */
+// Generate TTS for all speech actions in a scene. Returns result.
 async function generateTTSForScene(
   scene: Scene,
   signal?: AbortSignal,
@@ -251,6 +255,7 @@ export function useSceneGenerator(options: UseSceneGeneratorOptions = {}) {
         store.getState().setGeneratingOutlines(current.filter((o) => o.id !== outlineId));
       };
 
+      // 为此次生成运行创建新的 AbortController
       // Create a new AbortController for this generation run
       fetchAbortRef.current = new AbortController();
       const signal = fetchAbortRef.current.signal;
@@ -265,6 +270,7 @@ export function useSceneGenerator(options: UseSceneGeneratorOptions = {}) {
 
       store.getState().setGenerationStatus('generating');
 
+      // 确定待处理的大纲
       // Determine pending outlines
       const completedOrders = new Set(scenes.map((s) => s.order));
       const pending = outlines
@@ -362,6 +368,7 @@ export function useSceneGenerator(options: UseSceneGeneratorOptions = {}) {
             const settings = useSettingsStore.getState();
 
             // TTS generation — failure means the whole scene fails
+            // TTS生成 — 失败意味着整个场景失败
             if (settings.ttsEnabled && settings.ttsProviderId !== 'browser-native-tts') {
               const ttsResult = await generateTTSForScene(scene, signal);
               if (!ttsResult.success) {

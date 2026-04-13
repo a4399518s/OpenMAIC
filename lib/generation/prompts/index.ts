@@ -1,16 +1,23 @@
 /**
  * Prompt System - Simplified prompt management
+ * 提示系统 - 简化的提示管理
  *
  * Features:
+ * 功能：
  * - File-based prompt storage in templates/
+ * - 基于文件的提示存储在templates/中
  * - Snippet composition via {{snippet:name}} syntax
+ * - 通过{{snippet:name}}语法组合代码片段
  * - Variable interpolation via {{variable}} syntax
+ * - 通过{{variable}}语法进行变量插值
  */
 
 // Types
+// 类型
 export type { PromptId, SnippetId, LoadedPrompt } from './types';
 
 // Loader functions
+// 加载器函数
 export {
   loadPrompt,
   loadSnippet,

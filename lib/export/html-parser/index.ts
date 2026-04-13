@@ -1,4 +1,5 @@
 // Reference: https://github.com/andrejewski/himalaya — rewritten in TypeScript with simplified functionality
+// 参考：https://github.com/andrejewski/himalaya — 用TypeScript重写并简化功能
 
 import { lexer } from './lexer';
 import { parser } from './parser';

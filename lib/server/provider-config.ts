@@ -1,8 +1,11 @@
 /**
  * Server-side Provider Configuration
+ * 服务器端提供商配置
  *
  * Loads provider configs from YAML (primary) + environment variables (fallback).
+ * 从YAML（主要）+环境变量（回退）加载提供商配置。
  * Keys never leave the server — only provider IDs and metadata are exposed via API.
+ * 密钥永不离开服务器——仅通过API暴露提供商ID和元数据。
  */
 
 import fs from 'fs';
@@ -14,6 +17,9 @@ const log = createLogger('ServerProviderConfig');
 
 // ---------------------------------------------------------------------------
 // Types
+// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 类型定义
 // ---------------------------------------------------------------------------
 
 interface ServerProviderEntry {
@@ -35,6 +41,9 @@ interface ServerConfig {
 
 // ---------------------------------------------------------------------------
 // Env-var prefix mappings
+// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 环境变量前缀映射
 // ---------------------------------------------------------------------------
 
 const LLM_ENV_MAP: Record<string, string> = {
@@ -96,6 +105,9 @@ const WEB_SEARCH_ENV_MAP: Record<string, string> = {
 // ---------------------------------------------------------------------------
 // YAML loading
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// YAML加载
+// ---------------------------------------------------------------------------
 
 type YamlData = Partial<{
   providers: Record<string, Partial<ServerProviderEntry>>;
@@ -124,6 +136,9 @@ function loadYamlFile(filename: string): YamlData {
 // ---------------------------------------------------------------------------
 // Env-var helpers
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 环境变量辅助函数
+// ---------------------------------------------------------------------------
 
 function loadEnvSection(
   envMap: Record<string, string>,
@@ -135,7 +150,7 @@ function loadEnvSection(
 ): Record<string, ServerProviderEntry> {
   const result: Record<string, ServerProviderEntry> = {};
 
-  // First, add everything from YAML as defaults
+  // First, add everything from YAML as defaults // 首先，从YAML添加所有内容作为默认值
   if (yamlSection) {
     for (const [id, entry] of Object.entries(yamlSection)) {
       if (
@@ -153,7 +168,7 @@ function loadEnvSection(
     }
   }
 
-  // Then, apply env vars (env takes priority over YAML)
+  // Then, apply env vars (env takes priority over YAML) // 然后，应用环境变量（环境变量优先于YAML）
   for (const [prefix, providerId] of Object.entries(envMap)) {
     const envApiKey = process.env[`${prefix}_API_KEY`] || undefined;
     const envBaseUrl = process.env[`${prefix}_BASE_URL`] || undefined;
@@ -166,14 +181,14 @@ function loadEnvSection(
       : undefined;
 
     if (result[providerId]) {
-      // YAML entry exists — env vars override individual fields
+      // YAML entry exists — env vars override individual fields // YAML条目存在——环境变量覆盖单个字段
       if (envApiKey) result[providerId].apiKey = envApiKey;
       if (envBaseUrl) result[providerId].baseUrl = envBaseUrl;
       if (envModels) result[providerId].models = envModels;
       continue;
     }
 
-    // Activate on API key, or base URL alone for keyless providers (e.g. Ollama)
+    // Activate on API key, or base URL alone for keyless providers (e.g. Ollama) // 对于无密钥提供商（如Ollama），通过API密钥或仅base URL激活
     if (
       requiresBaseUrl
         ? !envBaseUrl
@@ -193,10 +208,13 @@ function loadEnvSection(
 // ---------------------------------------------------------------------------
 // Module-level cache (process singleton)
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 模块级缓存（进程单例）
+// ---------------------------------------------------------------------------
 
 const DEFAULT_FILENAME = 'server-providers.yml';
 
-/** Cache keyed by YAML filename (empty string = default file). */
+/** Cache keyed by YAML filename (empty string = default file). */ // 按YAML文件名作为缓存键（空字符串=默认文件）。
 const _configs: Map<string, ServerConfig> = new Map();
 
 function buildConfig(yamlData: YamlData): ServerConfig {
@@ -244,8 +262,11 @@ function getConfig(): ServerConfig {
 // ---------------------------------------------------------------------------
 // Public API — LLM
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 公开API — LLM
+// ---------------------------------------------------------------------------
 
-/** Returns server-configured LLM providers (no apiKeys) */
+/** Returns server-configured LLM providers (no apiKeys) */ // 返回服务器配置的LLM提供商（不包含apiKeys）
 export function getServerProviders(): Record<string, { models?: string[]; baseUrl?: string }> {
   const cfg = getConfig();
   const result: Record<string, { models?: string[]; baseUrl?: string }> = {};
@@ -257,25 +278,28 @@ export function getServerProviders(): Record<string, { models?: string[]; baseUr
   return result;
 }
 
-/** Resolve API key: client key > server key > empty string */
+/** Resolve API key: client key > server key > empty string */ // 解析API密钥：客户端密钥 > 服务器密钥 > 空字符串
 export function resolveApiKey(providerId: string, clientKey?: string): string {
   if (clientKey) return clientKey;
   return getConfig().providers[providerId]?.apiKey || '';
 }
 
-/** Resolve base URL: client > server > undefined */
+/** Resolve base URL: client > server > undefined */ // 解析base URL：客户端 > 服务器 > undefined
 export function resolveBaseUrl(providerId: string, clientBaseUrl?: string): string | undefined {
   if (clientBaseUrl) return clientBaseUrl;
   return getConfig().providers[providerId]?.baseUrl;
 }
 
-/** Resolve proxy URL for a provider (server config only) */
+/** Resolve proxy URL for a provider (server config only) */ // 解析提供商的代理URL（仅服务器配置）
 export function resolveProxy(providerId: string): string | undefined {
   return getConfig().providers[providerId]?.proxy;
 }
 
 // ---------------------------------------------------------------------------
 // Public API — TTS
+// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 公开API — TTS
 // ---------------------------------------------------------------------------
 
 export function getServerTTSProviders(): Record<string, { baseUrl?: string }> {
@@ -301,6 +325,9 @@ export function resolveTTSBaseUrl(providerId: string, clientBaseUrl?: string): s
 // ---------------------------------------------------------------------------
 // Public API — ASR
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 公开API — ASR
+// ---------------------------------------------------------------------------
 
 export function getServerASRProviders(): Record<string, { baseUrl?: string }> {
   const cfg = getConfig();
@@ -325,6 +352,9 @@ export function resolveASRBaseUrl(providerId: string, clientBaseUrl?: string): s
 // ---------------------------------------------------------------------------
 // Public API — PDF
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 公开API — PDF
+// ---------------------------------------------------------------------------
 
 export function getServerPDFProviders(): Record<string, { baseUrl?: string }> {
   const cfg = getConfig();
@@ -348,6 +378,9 @@ export function resolvePDFBaseUrl(providerId: string, clientBaseUrl?: string): s
 
 // ---------------------------------------------------------------------------
 // Public API — Image Generation
+// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 公开API — 图像生成
 // ---------------------------------------------------------------------------
 
 export function getServerImageProviders(): Record<string, Record<string, never>> {
@@ -375,6 +408,9 @@ export function resolveImageBaseUrl(
 // ---------------------------------------------------------------------------
 // Public API — Video Generation
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 公开API — 视频生成
+// ---------------------------------------------------------------------------
 
 export function getServerVideoProviders(): Record<string, Record<string, never>> {
   const cfg = getConfig();
@@ -401,8 +437,11 @@ export function resolveVideoBaseUrl(
 // ---------------------------------------------------------------------------
 // Public API — Web Search (Tavily)
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 公开API — 网络搜索（Tavily）
+// ---------------------------------------------------------------------------
 
-/** Returns server-configured web search providers (no apiKeys exposed) */
+/** Returns server-configured web search providers (no apiKeys exposed) */ // 返回服务器配置的网络搜索提供商（不暴露apiKeys）
 export function getServerWebSearchProviders(): Record<string, { baseUrl?: string }> {
   const cfg = getConfig();
   const result: Record<string, { baseUrl?: string }> = {};
@@ -413,7 +452,7 @@ export function getServerWebSearchProviders(): Record<string, { baseUrl?: string
   return result;
 }
 
-/** Resolve Tavily API key: client key > server key > TAVILY_API_KEY env > empty */
+/** Resolve Tavily API key: client key > server key > TAVILY_API_KEY env > empty */ // 解析Tavily API密钥：客户端密钥 > 服务器密钥 > TAVILY_API_KEY环境变量 > 空
 export function resolveWebSearchApiKey(clientKey?: string): string {
   if (clientKey) return clientKey;
   const serverKey = getConfig().webSearch.tavily?.apiKey;

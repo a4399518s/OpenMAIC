@@ -2,9 +2,9 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 
 export interface StreamingTextOptions {
   text: string;
-  speed?: number; // characters/second, default 30
+  speed?: number; // characters/second, default 30 每秒字符数，默认30
   onComplete?: () => void;
-  enabled?: boolean; // whether to enable streaming, default true
+  enabled?: boolean; // whether to enable streaming, default true 是否启用流式显示，默认true
 }
 
 export interface StreamingTextResult {
@@ -16,8 +16,10 @@ export interface StreamingTextResult {
 
 /**
  * Streaming Text Hook
+ * 流式文本 Hook
  *
  * Implements a character-by-character text display effect
+ * 实现逐字符的文本显示效果
  *
  * @param options - Configuration options
  * @returns Streaming text state and control functions
@@ -34,6 +36,7 @@ export function useStreamingText(options: StreamingTextOptions): StreamingTextRe
 
   /**
    * Skip streaming animation and display all text immediately
+   * 跳过流式动画，立即显示所有文本
    */
   const skip = useCallback(() => {
     if (frameRef.current) {
@@ -49,6 +52,7 @@ export function useStreamingText(options: StreamingTextOptions): StreamingTextRe
 
   /**
    * Reset streaming state
+   * 重置流式显示状态
    */
   const reset = useCallback(() => {
     if (frameRef.current) {
@@ -64,6 +68,7 @@ export function useStreamingText(options: StreamingTextOptions): StreamingTextRe
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- Animation driver: synchronous state transitions are intentional for streaming text display */
     // If streaming is disabled or text is empty, display all text immediately
+    // 如果禁用流式显示或文本为空，立即显示所有文本
     if (!enabled || !text) {
       setDisplayedText((prev) => (prev !== text ? text : prev));
       setIsStreaming((prev) => (prev ? false : prev));

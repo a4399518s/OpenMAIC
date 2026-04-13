@@ -1,14 +1,19 @@
 /**
  * Unified AI Provider Configuration
+ * 统一的 AI Provider 配置
  *
  * Supports multiple AI providers through Vercel AI SDK:
- * - OpenAI (native)
- * - Anthropic Claude (native)
- * - Google Gemini (native)
+ * 通过 Vercel AI SDK 支持多个 AI providers:
+ * - OpenAI (native) 原生
+ * - Anthropic Claude (native) 原生
+ * - Google Gemini (native) 原生
  * - MiniMax (Anthropic-compatible, recommended by official)
+ * - MiniMax（Anthropic 兼容，由官方推荐）
  * - OpenAI-compatible providers (DeepSeek, Kimi, GLM, SiliconFlow, Doubao, etc.)
+ * - OpenAI 兼容 providers（DeepSeek, Kimi, GLM, 硅基流动, 豆包等）
  *
  * Sources:
+ * 来源:
  * - https://platform.openai.com/docs/models
  * - https://platform.claude.com/docs/en/about-claude/models/overview
  * - https://ai.google.dev/gemini-api/docs/models
@@ -36,17 +41,23 @@ import type {
 } from '@/lib/types/provider';
 import { createLogger } from '@/lib/logger';
 // NOTE: Do NOT import thinking-context.ts here — it uses node:async_hooks
+// 注意: 不要在这里导入 thinking-context.ts — 它使用 node:async_hooks
 // which is server-only, and this file is also used on the client via
 // settings.ts. The thinking context is read from globalThis instead
+// 这是服务器端专用的，此文件也通过 settings.ts 在客户端使用。
+// 思考上下文改为从 globalThis 读取
 // (set by thinking-context.ts at module load time on the server).
+//（由 thinking-context.ts 在服务器模块加载时设置）。
 
 const log = createLogger('AIProviders');
 
 // Re-export types for backward compatibility
+// 为保持向后兼容重新导出类型
 export type { ProviderId, ProviderConfig, ModelInfo, ModelConfig };
 
 /**
  * Provider registry
+ * Provider 注册表
  */
 export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
   openai: {
@@ -401,6 +412,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
     icon: '/logos/glm.svg',
     models: [
       // GLM-5 Series - Latest flagship model
+      // GLM-5 系列 - 最新旗舰模型
       {
         id: 'glm-5',
         name: 'GLM-5',
@@ -409,6 +421,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
         capabilities: { streaming: true, tools: true, vision: false },
       },
       // GLM-4.7 Series
+      // GLM-4.7 系列
       {
         id: 'glm-4.7',
         name: 'GLM-4.7',
@@ -431,6 +444,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
         capabilities: { streaming: true, tools: true, vision: false },
       },
       // GLM-4.6 Series - Advanced coding & reasoning
+      // GLM-4.6 系列 - 高级编码和推理
       {
         id: 'glm-4.6',
         name: 'GLM-4.6',
@@ -453,6 +467,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
         capabilities: { streaming: true, tools: true, vision: true },
       },
       // GLM-4.5 Series - Cost-effective models
+      // GLM-4.5 系列 - 性价比模型
       {
         id: 'glm-4.5-air',
         name: 'GLM-4.5-Air',
@@ -575,6 +590,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
     icon: '/logos/kimi.png',
     models: [
       // K2.5 Series (2026) - 1T MoE, 32B active parameters
+      // K2.5 系列 (2026) - 1T MoE, 32B 活跃参数
       {
         id: 'kimi-k2.5',
         name: 'Kimi K2.5',
@@ -714,6 +730,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
     icon: '/logos/siliconflow.svg',
     models: [
       // DeepSeek Series
+      // DeepSeek 系列
       {
         id: 'deepseek-ai/DeepSeek-V3.2',
         name: 'DeepSeek-V3.2',
@@ -743,6 +760,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
         capabilities: { streaming: true, tools: true, vision: false },
       },
       // Qwen Series
+      // Qwen 系列
       {
         id: 'Qwen/Qwen2.5-72B-Instruct',
         name: 'Qwen2.5-72B-Instruct',
@@ -772,6 +790,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
         capabilities: { streaming: true, tools: true, vision: true },
       },
       // MiniMax Series
+      // MiniMax 系列
       {
         id: 'MiniMaxAI/MiniMax-M2',
         name: 'MiniMax-M2',
@@ -780,6 +799,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
         capabilities: { streaming: true, tools: true, vision: false },
       },
       // Kimi Series
+      // Kimi 系列
       {
         id: 'Pro/moonshotai/Kimi-K2.5',
         name: 'Kimi-K2.5',
@@ -788,6 +808,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
         capabilities: { streaming: true, tools: true, vision: false },
       },
       // GLM Series
+      // GLM 系列
       {
         id: 'THUDM/GLM-Z1-Rumination-32B-0414',
         name: 'GLM-Z1-Rumination-32B',
@@ -1022,14 +1043,17 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
 
 /**
  * Get provider config (from built-in or unified config in localStorage)
+ * 获取 provider 配置（从内置或 localStorage 中的统一配置）
  */
 function getProviderConfig(providerId: ProviderId): ProviderConfig | null {
   // Check built-in providers first
+  // 首先检查内置 providers
   if (PROVIDERS[providerId]) {
     return PROVIDERS[providerId];
   }
 
   // Check unified providersConfig in localStorage (browser only)
+  // 检查 localStorage 中的统一 providersConfig（仅浏览器）
   if (typeof window !== 'undefined') {
     try {
       const storedConfig = localStorage.getItem('providersConfig');
@@ -1058,6 +1082,7 @@ function getProviderConfig(providerId: ProviderId): ProviderConfig | null {
 
 /**
  * Model instance with its configuration info
+ * 模型实例及其配置信息
  */
 export interface ModelWithInfo {
   model: LanguageModel;
@@ -1066,7 +1091,9 @@ export interface ModelWithInfo {
 
 /**
  * Return vendor-specific body params to inject for OpenAI-compatible providers.
+ * 返回要注入到 OpenAI 兼容 providers 的供应商特定 body 参数。
  * Called from the custom fetch wrapper inside getModel().
+ * 从 getModel() 中的自定义 fetch wrapper 调用。
  */
 function getCompatThinkingBodyParams(
   providerId: ProviderId,
@@ -1075,11 +1102,13 @@ function getCompatThinkingBodyParams(
   if (config.enabled === false) {
     switch (providerId) {
       // Kimi / DeepSeek / GLM use { thinking: { type: "disabled" } }
+      // Kimi / DeepSeek / GLM 使用 { thinking: { type: "disabled" } }
       case 'kimi':
       case 'deepseek':
       case 'glm':
         return { thinking: { type: 'disabled' } };
       // Qwen / SiliconFlow use { enable_thinking: false }
+      // Qwen / 硅基流动 使用 { enable_thinking: false }
       case 'qwen':
       case 'siliconflow':
         return { enable_thinking: false };
@@ -1121,17 +1150,21 @@ function normalizeMiniMaxAnthropicBaseUrl(
   return `${trimmed}/anthropic/v1`;
 }
 
-/** Returns true if the provider requires an API key (defaults to true for unknown providers). */
+/** Returns true if the provider requires an API key (defaults to true for unknown providers).
+ * 返回 true 如果 provider 需要 API 密钥（未知 providers 默认为 true）。 */
 export function isProviderKeyRequired(providerId: string): boolean {
   return getProviderConfig(providerId as ProviderId)?.requiresApiKey ?? true;
 }
 
 /**
  * Get a configured language model instance with its info
+ * 获取配置的语言模型实例及其信息
  * Accepts individual parameters for flexibility and security
+ * 接受单独的参数以提高灵活性和安全性
  */
 export function getModel(config: ModelConfig): ModelWithInfo {
   // providerType can come from client for custom providers; fall back to registry.
+  // providerType 可以从客户端获取自定义 providers; 回退到注册表。
   let providerType = config.providerType;
   const provider = getProviderConfig(config.providerId);
   const requiresApiKey = provider?.requiresApiKey ?? true;
@@ -1145,14 +1178,17 @@ export function getModel(config: ModelConfig): ModelWithInfo {
   }
 
   // Validate API key if required
+  // 如果需要则验证 API 密钥
   if (requiresApiKey && !config.apiKey) {
     throw new Error(`API key required for provider: ${config.providerId}`);
   }
 
   // Use provided API key, or empty string for providers that don't require one
+  // 使用提供的 API 密钥，或对于不需要的 providers 使用空字符串
   const effectiveApiKey = config.apiKey || '';
 
   // Resolve base URL: explicit > provider default > SDK default
+  // 解析 base URL: 显式 > provider 默认 > SDK 默认
   const effectiveBaseUrl = normalizeMiniMaxAnthropicBaseUrl(
     config.providerId,
     config.baseUrl || provider?.defaultBaseUrl || undefined,
@@ -1171,10 +1207,14 @@ export function getModel(config: ModelConfig): ModelWithInfo {
       // wrapper that injects vendor-specific thinking params into the HTTP
       // body. The thinking config is read from AsyncLocalStorage, set by
       // callLLM / streamLLM at call time.
+      // 对于 OpenAI 兼容 providers（非原生 OpenAI），添加一个 fetch wrapper，
+      // 将特定于供应商的 thinking 参数注入 HTTP body。thinking 配置从
+      // AsyncLocalStorage 读取，由 callLLM / streamLLM 在调用时设置。
       if (config.providerId !== 'openai') {
         const providerId = config.providerId;
         openaiOptions.fetch = async (url: RequestInfo | URL, init?: RequestInit) => {
           // Read thinking config from globalThis (set by thinking-context.ts)
+          // 从 globalThis 读取 thinking 配置（由 thinking-context.ts 设置）
           const thinkingCtx = (globalThis as Record<string, unknown>).__thinkingContext as
             | { getStore?: () => unknown }
             | undefined;
@@ -1188,6 +1228,7 @@ export function getModel(config: ModelConfig): ModelWithInfo {
                 init = { ...init, body: JSON.stringify(body) };
               } catch {
                 /* leave body as-is */
+                /* 保持 body 原样 */
               }
             }
           }
@@ -1216,6 +1257,7 @@ export function getModel(config: ModelConfig): ModelWithInfo {
       };
       if (config.proxy) {
         // Dynamic require to avoid bundling undici on the client side
+        // 动态 require 以避免在客户端打包 undici
         // eslint-disable-next-line @typescript-eslint/no-require-imports
         const { ProxyAgent, fetch: undiciFetch } = require('undici');
         const agent = new ProxyAgent(config.proxy);
@@ -1235,6 +1277,7 @@ export function getModel(config: ModelConfig): ModelWithInfo {
   }
 
   // Look up model info from the provider registry
+  // 从 provider 注册表查找模型信息
   const modelInfo = provider?.models.find((m) => m.id === config.modelId) || null;
 
   return { model, modelInfo };
@@ -1242,12 +1285,14 @@ export function getModel(config: ModelConfig): ModelWithInfo {
 
 /**
  * Parse model string in format "providerId:modelId" or just "modelId" (defaults to OpenAI)
+ * 解析格式为 "providerId:modelId" 或仅 "modelId"（默认为 OpenAI）的模型字符串
  */
 export function parseModelString(modelString: string): {
   providerId: ProviderId;
   modelId: string;
 } {
   // Split only on the first colon to handle model IDs that contain colons
+  // 仅在第一个冒号处分割，以处理包含冒号的模型 ID
   const colonIndex = modelString.indexOf(':');
 
   if (colonIndex > 0) {
@@ -1258,6 +1303,7 @@ export function parseModelString(modelString: string): {
   }
 
   // Default to OpenAI for backward compatibility
+  // 默认为 OpenAI 以保持向后兼容
   return {
     providerId: 'openai',
     modelId: modelString,
@@ -1266,6 +1312,7 @@ export function parseModelString(modelString: string): {
 
 /**
  * Get all available models grouped by provider
+ * 获取按 provider 分组的所有可用模型
  */
 export function getAllModels(): {
   provider: ProviderConfig;
@@ -1279,6 +1326,7 @@ export function getAllModels(): {
 
 /**
  * Get provider by ID
+ * 通过 ID 获取 provider
  */
 export function getProvider(providerId: ProviderId): ProviderConfig | undefined {
   return PROVIDERS[providerId];
@@ -1286,6 +1334,7 @@ export function getProvider(providerId: ProviderId): ProviderConfig | undefined 
 
 /**
  * Get model info
+ * 获取模型信息
  */
 export function getModelInfo(providerId: ProviderId, modelId: string): ModelInfo | undefined {
   const provider = PROVIDERS[providerId];

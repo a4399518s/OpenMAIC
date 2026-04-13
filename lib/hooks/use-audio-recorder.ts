@@ -5,6 +5,7 @@ import { createLogger } from '@/lib/logger';
 const log = createLogger('AudioRecorder');
 
 // TypeScript declarations for Web Speech API
+// Web Speech API 的 TypeScript 声明
 declare global {
   interface Window {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Web Speech API not typed in lib.dom
@@ -32,9 +33,11 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Web Speech API not typed
   const speechRecognitionRef = useRef<any>(null);
   // Synchronous lock to prevent rapid re-entry (React state updates are async)
+  // 同步锁以防止快速重新进入（React状态更新是异步的）
   const busyRef = useRef(false);
 
   // Send audio to server for transcription
+  // 发送音频到服务器进行转录
   const transcribeAudio = useCallback(
     async (audioBlob: Blob) => {
       setIsProcessing(true);
@@ -44,7 +47,9 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
         formData.append('audio', audioBlob, 'recording.webm');
 
         // Get current ASR configuration from settings store
+        // 从设置存储获取当前 ASR 配置
         // Note: This requires importing useSettingsStore in browser context
+        // 注意：这需要在浏览器上下文中导入 useSettingsStore
         if (typeof window !== 'undefined') {
           const { useSettingsStore } = await import('@/lib/store/settings');
           const { asrProviderId, asrLanguage, asrProvidersConfig } = useSettingsStore.getState();
@@ -92,19 +97,24 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
   );
 
   // Start recording
+  // 开始录音
   const startRecording = useCallback(async () => {
     // Synchronous lock — React state is async so isRecording may be stale
+    // 同步锁 — React 状态是异步的，所以 isRecording 可能是过时的
     if (busyRef.current) return;
     busyRef.current = true;
     try {
       // Get current ASR configuration
+      // 获取当前 ASR 配置
       if (typeof window !== 'undefined') {
         const { useSettingsStore } = await import('@/lib/store/settings');
         const { asrProviderId, asrLanguage } = useSettingsStore.getState();
 
         // Use browser native ASR if configured
+        // 如果配置了，使用浏览器原生 ASR
         if (asrProviderId === 'browser-native') {
           // Check if Speech Recognition is supported
+          // 检查是否支持语音识别
           if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
             onError?.('您的浏览器不支持语音识别功能');
             return;
@@ -122,6 +132,7 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
             setRecordingTime(0);
 
             // Start timer
+            // 启动计时器
             timerRef.current = setInterval(() => {
               setRecordingTime((prev) => prev + 1);
             }, 1000);
@@ -143,6 +154,7 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
             switch (event.error) {
               case 'aborted':
                 // Non-fatal: caused by our own cancel/stop logic or rapid toggle
+                // 非致命：由我们自己的取消/停止逻辑或快速切换引起
                 busyRef.current = false;
                 setIsRecording(false);
                 setRecordingTime(0);
@@ -194,10 +206,13 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
       }
 
       // Use MediaRecorder for server-side ASR
+      // 使用 MediaRecorder 进行服务器端 ASR
       // Request microphone permission
+      // 请求麦克风权限
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
       // Create MediaRecorder
+      // 创建 MediaRecorder
       const mediaRecorder = new MediaRecorder(stream, {
         mimeType: 'audio/webm',
       });
@@ -213,24 +228,29 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
 
       mediaRecorder.onstop = async () => {
         // Stop all audio tracks
+        // 停止所有音轨
         stream.getTracks().forEach((track) => track.stop());
 
         // Merge audio chunks
+        // 合并音频块
         const audioBlob = new Blob(audioChunksRef.current, {
           type: 'audio/webm',
         });
 
         // Send to server for transcription
+        // 发送到服务器进行转录
         await transcribeAudio(audioBlob);
         busyRef.current = false;
       };
 
       // Start recording
+      // 开始录音
       mediaRecorder.start();
       setIsRecording(true);
       setRecordingTime(0);
 
       // Start timer
+      // 启动计时器
       timerRef.current = setInterval(() => {
         setRecordingTime((prev) => prev + 1);
       }, 1000);
@@ -242,8 +262,10 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
   }, [onTranscription, onError, transcribeAudio]);
 
   // Stop recording
+  // 停止录音
   const stopRecording = useCallback(() => {
     // Stop Speech Recognition if active
+    // 如果正在运行，停止语音识别
     if (speechRecognitionRef.current) {
       speechRecognitionRef.current.stop();
       speechRecognitionRef.current = null;
@@ -257,6 +279,7 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
     }
 
     // Stop MediaRecorder if active
+    // 如果正在运行，停止 MediaRecorder
     if (mediaRecorderRef.current && isRecording) {
       mediaRecorderRef.current.stop();
       busyRef.current = false;
@@ -270,8 +293,10 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
   }, [isRecording]);
 
   // Cancel recording
+  // 取消录音
   const cancelRecording = useCallback(() => {
     // Cancel Speech Recognition if active
+    // 如果正在运行，取消语音识别
     if (speechRecognitionRef.current) {
       speechRecognitionRef.current.onresult = null; // Prevent transcription callback
       speechRecognitionRef.current.onerror = null; // Suppress browser abort error events
@@ -288,13 +313,16 @@ export function useAudioRecorder(options: UseAudioRecorderOptions = {}) {
     }
 
     // Cancel MediaRecorder if active
+    // 如果正在运行，取消 MediaRecorder
     if (mediaRecorderRef.current && isRecording) {
       // Stop recording without transcription
+      // 停止录音但不进行转录
       mediaRecorderRef.current.ondataavailable = null;
       mediaRecorderRef.current.onstop = null;
       mediaRecorderRef.current.stop();
 
       // Stop all audio tracks
+      // 停止所有音轨
       if (mediaRecorderRef.current.stream) {
         mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop());
       }

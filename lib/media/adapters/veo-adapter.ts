@@ -1,15 +1,21 @@
 /**
  * Veo (Google) Video Generation Adapter
+ * Veo（谷歌）视频生成适配器
  *
  * Direct REST API calls for video generation with Google's Veo models.
+ * 使用谷歌的 Veo 模型进行视频生成的直接 REST API 调用。
  * Async task pattern: submit → poll → return inline base64 video.
+ * 异步任务模式：提交 → 轮询 → 返回内联 base64 视频。
  *
  * REST endpoints (Gemini API):
+ * REST 端点（Gemini API）：
  * - Submit:   POST /v1beta/models/{model}:predictLongRunning
  * - Poll:     POST /v1beta/models/{model}:fetchPredictOperation  { operationName }
  *   Returns inline base64 video data in response.videos[]
+ *   在 response.videos[] 中返回内联 base64 视频数据
  *
  * Supported models:
+ * 支持的模型：
  * - veo-3.1-fast-generate-001  (fast, $0.15/sec)
  * - veo-3.1-generate-001       (quality, $0.40/sec)
  * - veo-3.0-fast-generate-001  (fast, $0.15/sec)
@@ -17,9 +23,12 @@
  * - veo-2.0-generate-001       (legacy, $0.50/sec)
  *
  * Authentication: x-goog-api-key header
+ * 认证：x-goog-api-key 头
  *
  * Stateless: video content is returned as a base64 data URL.
+ * 无状态：视频内容作为 base64 数据 URL 返回。
  * No files are saved on the server.
+ * 服务器上不保存文件。
  */
 
 import type {
@@ -64,6 +73,7 @@ function apiHeaders(apiKey: string): Record<string, string> {
 
 // ---------------------------------------------------------------------------
 // REST types (matches official Gemini API response format)
+// REST 类型（匹配官方 Gemini API 响应格式）
 // ---------------------------------------------------------------------------
 
 interface VeoOperation {
@@ -81,6 +91,7 @@ interface VeoOperation {
 
 // ---------------------------------------------------------------------------
 // Submit
+// 提交
 // ---------------------------------------------------------------------------
 
 async function submitVideoGeneration(
@@ -96,6 +107,7 @@ async function submitVideoGeneration(
   };
 
   // Parameters are optional — only include if we have values
+  // 参数是可选的 — 只有当我们有值时才包含
   const parameters: Record<string, unknown> = {};
   if (options.aspectRatio) parameters.aspectRatio = options.aspectRatio;
   if (options.duration) parameters.durationSeconds = options.duration;
@@ -119,6 +131,7 @@ async function submitVideoGeneration(
 
 // ---------------------------------------------------------------------------
 // Poll
+// 轮询
 // ---------------------------------------------------------------------------
 
 async function pollOperation(
@@ -145,6 +158,7 @@ async function pollOperation(
 
 // ---------------------------------------------------------------------------
 // Public entry point
+// 公共入口点
 // ---------------------------------------------------------------------------
 
 /**
@@ -159,11 +173,13 @@ export async function testVeoConnectivity(
   const url = `${baseUrl}/v1beta/models`;
 
   // Try ?key= query param first (direct Google API), fall back to x-goog-api-key header (proxy)
+  // 首先尝试 ?key= 查询参数（直接 Google API），回退到 x-goog-api-key 头（代理）
   let response: Response | null = null;
   try {
     response = await fetch(`${url}?key=${config.apiKey}`, { method: 'GET' });
   } catch {
     // Direct API unreachable, try header auth
+    // 直接 API 无法访问，尝试头认证
   }
   if (!response || !response.ok) {
     try {
@@ -184,6 +200,7 @@ export async function testVeoConnectivity(
   }
 
   // Parse error body for user-friendly message
+  // 解析错误体以获取用户友好的消息
   const text = await response.text().catch(() => '');
   if (response.status === 400 || response.status === 401 || response.status === 403) {
     return {

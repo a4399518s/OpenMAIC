@@ -1,8 +1,11 @@
 /**
  * Stage API - Navigation
+ * 导航
  *
  * Factory function that creates the navigation namespace of the Stage API.
+ * 工厂函数，创建Stage API的导航命名空间。
  * Handles scene navigation (goTo, next, previous, current).
+ * 处理场景导航（goTo, next, previous, current）。
  */
 
 import type { Scene } from '@/lib/types/stage';
@@ -11,6 +14,7 @@ import { validateSceneId, getScene } from './stage-api-defaults';
 
 /**
  * Create the navigation API
+ * 创建导航API
  *
  * @param store - Zustand store instance
  * @returns Navigation namespace API
@@ -19,6 +23,7 @@ export function createNavigationAPI(store: StageStore) {
   return {
     /**
      * Navigate to a specific scene
+     * 导航到特定场景
      *
      * @param sceneId - Scene ID
      * @returns Whether successful
@@ -41,6 +46,7 @@ export function createNavigationAPI(store: StageStore) {
 
     /**
      * Next scene
+     * 下一场景
      *
      * @returns Whether successful
      */
@@ -68,6 +74,7 @@ export function createNavigationAPI(store: StageStore) {
 
     /**
      * Previous scene
+     * 上一场景
      *
      * @returns Whether successful
      */
@@ -95,6 +102,7 @@ export function createNavigationAPI(store: StageStore) {
 
     /**
      * Get the current scene
+     * 获取当前场景
      *
      * @returns Current scene
      */

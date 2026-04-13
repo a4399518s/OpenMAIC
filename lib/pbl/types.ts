@@ -1,7 +1,9 @@
 /**
  * PBL (Project-Based Learning) Type Definitions
+ * PBL（项目式学习）类型定义
  *
  * Migrated from PBL-Nano with PBL prefix to avoid conflicts with MAIC-OSS types.
+ * 从PBL-Nano迁移，使用PBL前缀避免与MAIC-OSS类型冲突。
  */
 
 export type PBLMode = 'project_info' | 'agent' | 'issueboard' | 'idle';
@@ -70,6 +72,7 @@ export interface PBLProjectConfig {
 
 /**
  * MCP tool result (shared by all MCP classes)
+ * MCP工具结果（所有MCP类共享）
  */
 export interface PBLToolResult {
   success: boolean;

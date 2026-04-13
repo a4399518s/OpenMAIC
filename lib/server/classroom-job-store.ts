@@ -56,7 +56,7 @@ function buildInputSummary(input: GenerateClassroomInput): ClassroomGenerationJo
   };
 }
 
-/** Simple per-job mutex to serialize read-modify-write on the same job file. */
+/** Simple per-job mutex to serialize read-modify-write on the same job file. */ // 简单的每作业互斥锁，用于序列化同一作业文件的读写修改
 const jobLocks = new Map<string, Promise<void>>();
 
 async function withJobLock<T>(jobId: string, fn: () => Promise<T>): Promise<T> {
@@ -75,8 +75,8 @@ async function withJobLock<T>(jobId: string, fn: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Max age (ms) before a "running" job without an active runner is considered stale. */
-const STALE_JOB_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+/** Max age (ms) before a "running" job without an active runner is considered stale. */ // "running"作业在无活动运行器之前的最长期限（毫秒），被视为过时
+const STALE_JOB_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes // 30分钟
 
 function markStaleIfNeeded(job: ClassroomGenerationJob): ClassroomGenerationJob {
   if (job.status !== 'running') return job;

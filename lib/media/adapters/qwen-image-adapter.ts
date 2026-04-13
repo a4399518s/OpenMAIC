@@ -110,10 +110,12 @@ export async function generateWithQwenImage(
   const data = await response.json();
 
   // DashScope multimodal generation response format:
+  // DashScope 多模态生成响应格式：
   // { output: { choices: [{ message: { content: [{ image: "url" }] } }] } }
   const choices = data.output?.choices;
   if (!choices || choices.length === 0) {
     // Check for error in response
+    // 检查响应中的错误
     if (data.code || data.message) {
       throw new Error(`Qwen Image error: ${data.code} - ${data.message}`);
     }

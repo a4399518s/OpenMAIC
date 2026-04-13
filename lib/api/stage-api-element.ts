@@ -1,8 +1,11 @@
 /**
  * Stage API - Element Operations
+ * 元素操作
  *
  * Factory function that creates the element namespace of the Stage API.
+ * 工厂函数，创建Stage API的元素命名空间。
  * Handles element CRUD operations for slide-type scenes.
+ * 处理幻灯片类型场景的元素CRUD操作。
  */
 
 import type { SlideContent } from '@/lib/types/stage';
@@ -12,6 +15,7 @@ import { generateId, getScene } from './stage-api-defaults';
 
 /**
  * Create the element management API
+ * 创建元素管理API
  *
  * @param store - Zustand store instance
  * @returns Element namespace API
@@ -20,6 +24,7 @@ export function createElementAPI(store: StageStore) {
   return {
     /**
      * Add an element to a Slide
+     * 添加元素到幻灯片
      *
      * @param sceneId - Scene ID
      * @param element - Element parameters (must include type, left, top, width, height)
@@ -74,8 +79,9 @@ export function createElementAPI(store: StageStore) {
 
     /**
      * Add elements in batch
+     * 批量添加元素
      *
-     * @deprecated will be removed in the future
+     * @deprecated will be removed in the future 将在未来移除
      * @param sceneId - Scene ID
      * @param elements - Element array
      * @returns Element ID array
@@ -134,6 +140,7 @@ export function createElementAPI(store: StageStore) {
 
     /**
      * Delete an element
+     * 删除元素
      *
      * @param sceneId - Scene ID
      * @param elementId - Element ID
@@ -181,8 +188,9 @@ export function createElementAPI(store: StageStore) {
 
     /**
      * Delete elements in batch
+     * 批量删除元素
      *
-     * @deprecated will be removed in the future
+     * @deprecated will be removed in the future 将在未来移除
      * @param sceneId - Scene ID
      * @param elementIds - Element ID array
      * @returns Whether successful
@@ -230,6 +238,7 @@ export function createElementAPI(store: StageStore) {
 
     /**
      * Update an element
+     * 更新元素
      *
      * @param sceneId - Scene ID
      * @param elementId - Element ID
@@ -280,6 +289,7 @@ export function createElementAPI(store: StageStore) {
 
     /**
      * Get an element
+     * 获取元素
      *
      * @param sceneId - Scene ID
      * @param elementId - Element ID
@@ -313,6 +323,7 @@ export function createElementAPI(store: StageStore) {
 
     /**
      * Get all elements of a scene
+     * 获取场景的所有元素
      *
      * @param sceneId - Scene ID
      * @returns Element list
@@ -339,8 +350,9 @@ export function createElementAPI(store: StageStore) {
 
     /**
      * Move an element (relative movement)
+     * 移动元素（相对移动）
      *
-     * @deprecated will be removed in the future
+     * @deprecated will be removed in the future 将在未来移除
      * @param sceneId - Scene ID
      * @param elementId - Element ID
      * @param deltaX - X-axis movement distance

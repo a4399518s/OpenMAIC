@@ -35,6 +35,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
   const ttsVolume = useSettingsStore((s) => s.ttsVolume);
   const playbackSpeed = useSettingsStore((s) => s.playbackSpeed);
   // Global lecture voice — used as fallback for teacher agent
+  // 全局讲座语音 — 用作教师智能体的备用
   const globalTtsProviderId = useSettingsStore((s) => s.ttsProviderId);
   const globalTtsVoice = useSettingsStore((s) => s.ttsVoice);
 
@@ -42,6 +43,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
   const isPlayingRef = useRef(false);
   const pausedRef = useRef(false);
   /** Tracks which TTS provider is currently speaking (for pause/resume delegation) */
+  // 跟踪当前正在说话的TTS提供商（用于暂停/恢复委托）
   const currentProviderRef = useRef<TTSProviderId | null>(null);
   const segmentDoneCounterRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -62,6 +64,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
       segmentDoneCounterRef.current++;
       onAudioStateChangeRef.current?.(null, 'idle');
       // Don't advance queue while paused — resume() will kick-start it
+      // 暂停时不推进队列 — resume() 会重新启动它
       if (!pausedRef.current) {
         processQueueRef.current();
       }
@@ -77,6 +80,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
   browserResumeRef.current = browserResume;
 
   // Build agent index map for deterministic voice resolution
+  // 构建智能体索引映射以确定性地解析语音
   const agentIndexMap = useRef<Map<string, number>>(new Map());
   useEffect(() => {
     const map = new Map<string, number>();
@@ -108,6 +112,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
         return { providerId: 'browser-native-tts', voiceId: 'default', modelId: undefined };
       }
       // Teacher: always use global lecture voice (single source of truth with settings)
+      // 教师：始终使用全局讲座语音（与设置的单一真实来源）
       if (agent.role === 'teacher') {
         return {
           providerId: globalTtsProviderId,
@@ -122,7 +127,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
   );
 
   const processQueue = useCallback(async () => {
-    if (pausedRef.current) return; // Don't advance while paused
+    if (pausedRef.current) return; // Don't advance while paused 暂停时不推进
     if (isPlayingRef.current || queueRef.current.length === 0) return;
     if (!enabled || ttsMuted) {
       queueRef.current = [];
@@ -133,6 +138,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
     const item = queueRef.current.shift()!;
 
     // Browser TTS
+    // 浏览器TTS
     if (item.providerId === 'browser-native-tts') {
       currentProviderRef.current = item.providerId;
       onAudioStateChangeRef.current?.(item.agentId, 'playing');
@@ -141,6 +147,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
     }
 
     // Server TTS — use the item's provider, not the global one
+    // 服务器TTS — 使用项目的提供商，而非全局的
     currentProviderRef.current = item.providerId;
     onAudioStateChangeRef.current?.(item.agentId, 'generating');
     const controller = new AbortController();
@@ -194,6 +201,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
       });
 
       // If paused during TTS generation, keep audio ready but don't play
+      // 如果在TTS生成期间暂停，保持音频就绪但不播放
       if (pausedRef.current) {
         onAudioStateChangeRef.current?.(item.agentId, 'playing');
         audio.pause();
@@ -260,6 +268,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
   }, []);
 
   /** Pause TTS audio (browser-native or server). Does NOT stop the SSE stream. */
+  // 暂停TTS音频（浏览器原生或服务器）。不停止SSE流。
   const pause = useCallback(() => {
     if (pausedRef.current) return;
     pausedRef.current = true;
@@ -271,6 +280,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
   }, []);
 
   /** Resume TTS audio. If the previous utterance already ended while paused, advance the queue. */
+  // 恢复TTS音频。如果之前的语音已在暂停时结束，推进队列。
   const resume = useCallback(() => {
     if (!pausedRef.current) return;
     pausedRef.current = false;
@@ -280,11 +290,13 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
       audioRef.current.play();
     } else if (!isPlayingRef.current) {
       // Audio finished while paused — kick-start the queue
+      // 音频在暂停时完成 — 重新启动队列
       processQueueRef.current();
     }
   }, []);
 
   // Sync playbackSpeed to currently playing audio in real-time
+  // 实时同步播放速度到当前播放的音频
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.playbackRate = playbackSpeed;
@@ -292,6 +304,7 @@ export function useDiscussionTTS({ enabled, agents, onAudioStateChange }: Discus
   }, [playbackSpeed]);
 
   // Sync volume and mute to currently playing audio in real-time
+  // 实时同步音量和静音到当前播放的音频
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = ttsMuted ? 0 : ttsVolume;

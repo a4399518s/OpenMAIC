@@ -1,7 +1,9 @@
 /**
  * Stage API - Scene Management
+ * 场景管理
  *
  * Factory function that creates the scene namespace of the Stage API.
+ * 工厂函数，创建Stage API的场景命名空间。
  */
 
 import type { Scene, SceneContent } from '@/lib/types/stage';
@@ -10,6 +12,7 @@ import { generateId, validateSceneId, getScene, createDefaultContent } from './s
 
 /**
  * Create the scene management API
+ * 创建场景管理API
  *
  * @param store - Zustand store instance
  * @returns Scene namespace API
@@ -18,6 +21,7 @@ export function createSceneAPI(store: StageStore) {
   return {
     /**
      * Create a new scene
+     * 创建新场景
      *
      * @param params - Scene parameters
      * @returns Scene ID
@@ -27,6 +31,7 @@ export function createSceneAPI(store: StageStore) {
      *   type: 'slide',
      *   title: 'Introduction',
      *   // speech is now in actions
+     *   // 语音现在在actions中
      * });
      */
     create(params: CreateSceneParams): APIResult<string> {
@@ -43,9 +48,11 @@ export function createSceneAPI(store: StageStore) {
         const sceneId = generateId('scene');
 
         // Determine order
+        // 确定顺序
         const order = params.order ?? state.scenes.length;
 
         // Create default content or use the provided content
+        // 创建默认内容或使用提供的内容
         let content: SceneContent;
         if (params.content) {
           content = {
@@ -80,6 +87,7 @@ export function createSceneAPI(store: StageStore) {
 
     /**
      * Delete a scene
+     * 删除场景
      *
      * @param sceneId - Scene ID
      * @returns Whether successful
@@ -95,6 +103,7 @@ export function createSceneAPI(store: StageStore) {
         const newScenes = state.scenes.filter((s) => s.id !== sceneId);
 
         // If the deleted scene is the current one, switch to the next
+        // 如果删除的场景是当前场景，则切换到下一个
         let newCurrentSceneId = state.currentSceneId;
         if (state.currentSceneId === sceneId) {
           newCurrentSceneId = newScenes.length > 0 ? newScenes[0].id : null;
@@ -113,6 +122,7 @@ export function createSceneAPI(store: StageStore) {
 
     /**
      * Update a scene
+     * 更新场景
      *
      * @param sceneId - Scene ID
      * @param updates - Fields to update
@@ -140,6 +150,7 @@ export function createSceneAPI(store: StageStore) {
 
     /**
      * Get all scenes
+     * 获取所有场景
      *
      * @returns Scene list
      */
@@ -154,6 +165,7 @@ export function createSceneAPI(store: StageStore) {
 
     /**
      * Get a specific scene
+     * 获取特定场景
      *
      * @param sceneId - Scene ID
      * @returns Scene object

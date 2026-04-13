@@ -84,6 +84,7 @@ export async function generateWithGrokImage(
   const data = await response.json();
 
   // OpenAI-compatible response format: { data: [{ url, revised_prompt }] }
+  // OpenAI 兼容的响应格式：{ data: [{ url, revised_prompt }] }
   const imageData = data.data?.[0];
   if (!imageData) {
     throw new Error('Grok returned empty image response');

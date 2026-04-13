@@ -3,6 +3,7 @@ import type { SlideBackground } from '@/lib/types/slides';
 
 /**
  * Convert slide background data to CSS styles
+ * 将幻灯片背景数据转换为CSS样式
  */
 export function useSlideBackgroundStyle(background: SlideBackground | undefined) {
   const backgroundStyle = useMemo<React.CSSProperties>(() => {
@@ -10,11 +11,14 @@ export function useSlideBackgroundStyle(background: SlideBackground | undefined)
 
     const { type, color, image, gradient } = background;
 
+    // 纯色背景
     // Solid color background
     if (type === 'solid') return { backgroundColor: color };
 
+    // 图像背景模式
     // Image background mode
     // Includes: background image, background size, whether to repeat
+    // 包含：背景图像、背景尺寸、是否重复
     if (type === 'image' && image) {
       const { src, size } = image;
       if (!src) return { backgroundColor: '#fff' };
@@ -32,6 +36,7 @@ export function useSlideBackgroundStyle(background: SlideBackground | undefined)
       };
     }
 
+    // 渐变背景
     // Gradient background
     if (type === 'gradient' && gradient) {
       const { type, colors, rotate } = gradient;

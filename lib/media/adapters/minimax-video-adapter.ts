@@ -56,6 +56,7 @@ async function submitTask(
   const model = config.model || 'MiniMax-Hailuo-2.3';
   const duration = options.duration || 6;
   // Map OpenMAIC resolution to MiniMax format
+  // 将 OpenMAIC 分辨率映射到 MiniMax 格式
   const resolutionMap: Record<string, string> = {
     '720p': '720P',
     '1080p': '1080P',
@@ -158,9 +159,11 @@ export async function generateWithMiniMaxVideo(
   options: VideoGenerationOptions,
 ): Promise<VideoGenerationResult> {
   // Step 1: Submit task
+  // 步骤 1：提交任务
   const taskId = await submitTask(config, options);
 
   // Step 2: Poll until complete
+  // 步骤 2：轮询直到完成
   let lastStatus = '';
   let attempts = 0;
 
@@ -205,6 +208,7 @@ export async function testMiniMaxVideoConnectivity(
   try {
     const baseUrl = (config.baseUrl || BASE_URL).replace(/\/$/, '');
     // Submit a minimal task and immediately check if it returns a task_id
+    // 提交一个最小任务并立即检查它是否返回 task_id
     const response = await fetch(`${baseUrl}/v1/video_generation`, {
       method: 'POST',
       headers: {

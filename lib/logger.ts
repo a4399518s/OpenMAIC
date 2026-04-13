@@ -31,6 +31,7 @@ export function createLogger(tag: string) {
 
     const line = formatLine(level, tag, args);
 
+    // 控制台输出
     // Console output
     const fn =
       level === 'debug'

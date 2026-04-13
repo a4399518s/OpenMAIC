@@ -5,26 +5,33 @@
  * Separated from tts-providers.ts and asr-providers.ts to avoid importing
  * Node.js libraries (like sharp, buffer) in client components.
  *
- * This file is client-safe and can be imported in both client and server components.
+ * 音频提供商常量
  *
- * To add a new provider:
+ * 所有 TTS 和 ASR 提供商及其元数据的注册表。
+ * 与 tts-providers.ts 和 asr-providers.ts 分离，以避免在客户端组件中导入
+ * Node.js 库（如 sharp、buffer）。
+ *
+ * This file is client-safe and can be imported in both client and server components.
+ * 此文件是客户端安全的，可以同时导入到客户端和服务器组件中。
+ *
+ * To add a new provider: // 添加新提供商：
  * 1. Add the provider ID to TTSProviderId or ASRProviderId in types.ts
  * 2. Add provider configuration to TTS_PROVIDERS or ASR_PROVIDERS below
  * 3. Implement provider logic in tts-providers.ts or asr-providers.ts
  * 4. Add i18n translations in lib/i18n.ts
  *
- * Provider configuration should include:
- * - id: Unique identifier matching the type definition
- * - name: Display name for the provider
- * - requiresApiKey: Whether the provider needs an API key
- * - defaultBaseUrl: Default API endpoint (optional)
- * - icon: Path to provider icon (optional)
- * - models: Available model choices (empty array if no model concept)
- * - defaultModelId: Default model ID (empty string if no models)
- * - voices: Array of available voices (TTS only)
- * - supportedFormats: Audio formats supported by the provider
- * - speedRange: Min/max/default speed settings (TTS only)
- * - supportedLanguages: Languages supported by the provider (ASR only)
+ * Provider configuration should include: // 提供商配置应包括：
+ * - id: Unique identifier matching the type definition // id：与类型定义匹配的唯一标识符
+ * - name: Display name for the provider // name：提供商的显示名称
+ * - requiresApiKey: Whether the provider needs an API key // requiresApiKey：提供商是否需要 API 密钥
+ * - defaultBaseUrl: Default API endpoint (optional) // defaultBaseUrl：默认 API 端点（可选）
+ * - icon: Path to provider icon (optional) // icon：提供商图标路径（可选）
+ * - models: Available model choices (empty array if no model concept) // models：可用模型选择（如果没有模型概念则为空数组）
+ * - defaultModelId: Default model ID (empty string if no models) // defaultModelId：默认模型 ID（如果没有模型则为空字符串）
+ * - voices: Array of available voices (TTS only) // voices：可用语音数组（仅 TTS）
+ * - supportedFormats: Audio formats supported by the provider // supportedFormats：提供商支持的音频格式
+ * - speedRange: Min/max/default speed settings (TTS only) // speedRange：最小/最大/默认速度设置（仅 TTS）
+ * - supportedLanguages: Languages supported by the provider (ASR only) // supportedLanguages：提供商支持的语言（仅 ASR）
  */
 
 import type {
@@ -40,6 +47,11 @@ import type {
  *
  * Central registry for all TTS providers.
  * Keep in sync with TTSProviderId type definition.
+ *
+ * TTS 提供商注册表
+ *
+ * 所有 TTS 提供商的中央注册表。
+ * 与 TTSProviderId 类型定义保持同步。
  */
 export const MINIMAX_TTS_MODELS = [
   { id: 'speech-2.8-hd', name: 'Speech 2.8 HD' },
@@ -64,7 +76,7 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
     ],
     defaultModelId: 'gpt-4o-mini-tts',
     voices: [
-      // Recommended voices (best quality)
+      // Recommended voices (best quality) // 推荐语音（最佳质量）
       {
         id: 'marin',
         name: 'Marin',
@@ -81,7 +93,7 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
         description: 'voiceCedar',
         compatibleModels: ['gpt-4o-mini-tts'],
       },
-      // Standard voices (alphabetical)
+      // Standard voices (alphabetical) // 标准语音（按字母顺序）
       {
         id: 'alloy',
         name: 'Alloy',
@@ -285,7 +297,7 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
     ],
     defaultModelId: 'qwen3-tts-flash',
     voices: [
-      // Standard Mandarin voices
+      // Standard Mandarin voices // 标准普通话语音
       {
         id: 'Cherry',
         name: '芊悦 (Cherry)',
@@ -489,7 +501,7 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
         gender: 'female',
         description: 'qwenVoiceStella',
       },
-      // International voices
+      // International voices // 国际语音
       {
         id: 'Bodega',
         name: '博德加 (Bodega)',
@@ -560,7 +572,7 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
         gender: 'male',
         description: 'qwenVoiceRadioGol',
       },
-      // Dialect voices
+      // Dialect voices // 方言语音
       {
         id: 'Jada',
         name: '上海-阿珍 (Jada)',
@@ -828,6 +840,7 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
     ],
     defaultModelId: 'eleven_multilingual_v2',
     // Free-tier-safe fallback set; account-specific/custom voices should come from /v2/voices dynamically later.
+    // 免费层安全的回退集；账户特定/自定义语音应该稍后从 /v2/voices 动态获取。
     voices: [
       {
         id: 'EXAVITQu4vr4xnSDxMaL',
@@ -893,9 +906,11 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
     voices: [
       // Note: Actual voices are determined by the browser and OS
       // These are placeholder - real voices are fetched dynamically via speechSynthesis.getVoices()
+      // 注意：实际语音由浏览器和操作系统决定
+      // 这些是占位符 - 真实语音通过 speechSynthesis.getVoices() 动态获取
       { id: 'default', name: '默认', language: 'zh-CN', gender: 'neutral' },
     ],
-    supportedFormats: ['browser'], // Browser native audio
+    supportedFormats: ['browser'], // Browser native audio // 浏览器原生音频
     speedRange: { min: 0.1, max: 10.0, default: 1.0 },
   },
 };
@@ -905,6 +920,11 @@ export const TTS_PROVIDERS: Record<TTSProviderId, TTSProviderConfig> = {
  *
  * Central registry for all ASR providers.
  * Keep in sync with ASRProviderId type definition.
+ *
+ * ASR 提供商注册表
+ *
+ * 所有 ASR 提供商的中央注册表。
+ * 与 ASRProviderId 类型定义保持同步。
  */
 export const ASR_PROVIDERS: Record<ASRProviderId, ASRProviderConfig> = {
   'openai-whisper': {
@@ -922,66 +942,68 @@ export const ASR_PROVIDERS: Record<ASRProviderId, ASRProviderConfig> = {
     supportedLanguages: [
       // OpenAI Whisper supports 58 languages (as of official docs)
       // Source: https://platform.openai.com/docs/guides/speech-to-text
-      'auto', // Auto-detect
-      // Hot languages (commonly used)
-      'zh', // Chinese
-      'en', // English
-      'ja', // Japanese
-      'ko', // Korean
-      'es', // Spanish
-      'fr', // French
-      'de', // German
-      'ru', // Russian
-      'ar', // Arabic
-      'pt', // Portuguese
-      'it', // Italian
-      'hi', // Hindi
-      // Other languages (alphabetical)
-      'af', // Afrikaans
-      'hy', // Armenian
-      'az', // Azerbaijani
-      'be', // Belarusian
-      'bs', // Bosnian
-      'bg', // Bulgarian
-      'ca', // Catalan
-      'hr', // Croatian
-      'cs', // Czech
-      'da', // Danish
-      'nl', // Dutch
-      'et', // Estonian
-      'fi', // Finnish
-      'gl', // Galician
-      'el', // Greek
-      'he', // Hebrew
-      'hu', // Hungarian
-      'is', // Icelandic
-      'id', // Indonesian
-      'kn', // Kannada
-      'kk', // Kazakh
-      'lv', // Latvian
-      'lt', // Lithuanian
-      'mk', // Macedonian
-      'ms', // Malay
-      'mr', // Marathi
-      'mi', // Maori
-      'ne', // Nepali
-      'no', // Norwegian
-      'fa', // Persian
-      'pl', // Polish
-      'ro', // Romanian
-      'sr', // Serbian
-      'sk', // Slovak
-      'sl', // Slovenian
-      'sw', // Swahili
-      'sv', // Swedish
-      'tl', // Tagalog
-      'ta', // Tamil
-      'th', // Thai
-      'tr', // Turkish
-      'uk', // Ukrainian
-      'ur', // Urdu
-      'vi', // Vietnamese
-      'cy', // Welsh
+      // OpenAI Whisper 支持 58 种语言（根据官方文档）
+      // 来源：https://platform.openai.com/docs/guides/speech-to-text
+      'auto', // Auto-detect // 自动检测
+      // Hot languages (commonly used) // 常用语言
+      'zh', // Chinese // 中文
+      'en', // English // 英语
+      'ja', // Japanese // 日语
+      'ko', // Korean // 韩语
+      'es', // Spanish // 西班牙语
+      'fr', // French // 法语
+      'de', // German // 德语
+      'ru', // Russian // 俄语
+      'ar', // Arabic // 阿拉伯语
+      'pt', // Portuguese // 葡萄牙语
+      'it', // Italian // 意大利语
+      'hi', // Hindi // 印地语
+      // Other languages (alphabetical) // 其他语言（按字母顺序）
+      'af', // Afrikaans // 南非荷兰语
+      'hy', // Armenian // 亚美尼亚语
+      'az', // Azerbaijani // 阿塞拜疆语
+      'be', // Belarusian // 白俄罗斯语
+      'bs', // Bosnian // 波斯尼亚语
+      'bg', // Bulgarian // 保加利亚语
+      'ca', // Catalan // 加泰罗尼亚语
+      'hr', // Croatian // 克罗地亚语
+      'cs', // Czech // 捷克语
+      'da', // Danish // 丹麦语
+      'nl', // Dutch // 荷兰语
+      'et', // Estonian // 爱沙尼亚语
+      'fi', // Finnish // 芬兰语
+      'gl', // Galician // 加利西亚语
+      'el', // Greek // 希腊语
+      'he', // Hebrew // 希伯来语
+      'hu', // Hungarian // 匈牙利语
+      'is', // Icelandic // 冰岛语
+      'id', // Indonesian // 印尼语
+      'kn', // Kannada // 卡纳达语
+      'kk', // Kazakh // 哈萨克语
+      'lv', // Latvian // 拉脱维亚语
+      'lt', // Lithuanian // 立陶宛语
+      'mk', // Macedonian // 马其顿语
+      'ms', // Malay // 马来语
+      'mr', // Marathi // 马拉地语
+      'mi', // Maori // 毛利语
+      'ne', // Nepali // 尼泊尔语
+      'no', // Norwegian // 挪威语
+      'fa', // Persian // 波斯语
+      'pl', // Polish // 波兰语
+      'ro', // Romanian // 罗马尼亚语
+      'sr', // Serbian // 塞尔维亚语
+      'sk', // Slovak // 斯洛伐克语
+      'sl', // Slovenian // 斯洛文尼亚语
+      'sw', // Swahili // 斯瓦希里语
+      'sv', // Swedish // 瑞典语
+      'tl', // Tagalog // 他加禄语
+      'ta', // Tamil // 泰米尔语
+      'th', // Thai // 泰语
+      'tr', // Turkish // 土耳其语
+      'uk', // Ukrainian // 乌克兰语
+      'ur', // Urdu // 乌尔都语
+      'vi', // Vietnamese // 越南语
+      'cy', // Welsh // 威尔士语
     ],
     supportedFormats: ['mp3', 'mp4', 'mpeg', 'mpga', 'm4a', 'wav', 'webm'],
   },
@@ -997,36 +1019,38 @@ export const ASR_PROVIDERS: Record<ASRProviderId, ASRProviderConfig> = {
     supportedLanguages: [
       // Qwen ASR supports 27 languages + auto-detect
       // If language is uncertain or mixed (e.g. Chinese-English-Japanese-Korean), use "auto" (do not specify language parameter)
-      'auto', // Auto-detect (do not specify language parameter)
-      // Hot languages (commonly used)
-      'zh', // Chinese (Mandarin, Sichuanese, Minnan, Wu dialects)
-      'yue', // Cantonese
-      'en', // English
-      'ja', // Japanese
-      'ko', // Korean
-      'de', // German
-      'fr', // French
-      'ru', // Russian
-      'es', // Spanish
-      'pt', // Portuguese
-      'ar', // Arabic
-      'it', // Italian
-      'hi', // Hindi
-      // Other languages (alphabetical)
-      'cs', // Czech
-      'da', // Danish
-      'fi', // Finnish
-      'fil', // Filipino
-      'id', // Indonesian
-      'is', // Icelandic
-      'ms', // Malay
-      'no', // Norwegian
-      'pl', // Polish
-      'sv', // Swedish
-      'th', // Thai
-      'tr', // Turkish
-      'uk', // Ukrainian
-      'vi', // Vietnamese
+      // Qwen ASR 支持 27 种语言 + 自动检测
+      // 如果语言不确定或混合（如中英日韩），使用 "auto"（不指定语言参数）
+      'auto', // Auto-detect (do not specify language parameter) // 自动检测（不指定语言参数）
+      // Hot languages (commonly used) // 常用语言
+      'zh', // Chinese (Mandarin, Sichuanese, Minnan, Wu dialects) // 中文（普通话、四川话、闽南语、吴语）
+      'yue', // Cantonese // 粤语
+      'en', // English // 英语
+      'ja', // Japanese // 日语
+      'ko', // Korean // 韩语
+      'de', // German // 德语
+      'fr', // French // 法语
+      'ru', // Russian // 俄语
+      'es', // Spanish // 西班牙语
+      'pt', // Portuguese // 葡萄牙语
+      'ar', // Arabic // 阿拉伯语
+      'it', // Italian // 意大利语
+      'hi', // Hindi // 印地语
+      // Other languages (alphabetical) // 其他语言（按字母顺序）
+      'cs', // Czech // 捷克语
+      'da', // Danish // 丹麦语
+      'fi', // Finnish // 芬兰语
+      'fil', // Filipino // 菲律宾语
+      'id', // Indonesian // 印尼语
+      'is', // Icelandic // 冰岛语
+      'ms', // Malay // 马来语
+      'no', // Norwegian // 挪威语
+      'pl', // Polish // 波兰语
+      'sv', // Swedish // 瑞典语
+      'th', // Thai // 泰语
+      'tr', // Turkish // 土耳其语
+      'uk', // Ukrainian // 乌克兰语
+      'vi', // Vietnamese // 越南语
     ],
     supportedFormats: ['mp3', 'wav', 'webm', 'm4a', 'flac'],
   },
@@ -1039,60 +1063,60 @@ export const ASR_PROVIDERS: Record<ASRProviderId, ASRProviderConfig> = {
     models: [],
     defaultModelId: '',
     supportedLanguages: [
-      // Chinese variants
-      'zh-CN', // Mandarin (Simplified, China)
-      'zh-TW', // Mandarin (Traditional, Taiwan)
-      'zh-HK', // Cantonese (Hong Kong)
-      'yue-Hant-HK', // Cantonese (Traditional)
-      // English variants
-      'en-US', // English (United States)
-      'en-GB', // English (United Kingdom)
-      'en-AU', // English (Australia)
-      'en-CA', // English (Canada)
-      'en-IN', // English (India)
-      'en-NZ', // English (New Zealand)
-      'en-ZA', // English (South Africa)
-      // Japanese & Korean
-      'ja-JP', // Japanese (Japan)
-      'ko-KR', // Korean (South Korea)
-      // European languages
-      'de-DE', // German (Germany)
-      'fr-FR', // French (France)
-      'es-ES', // Spanish (Spain)
-      'es-MX', // Spanish (Mexico)
-      'es-AR', // Spanish (Argentina)
-      'es-CO', // Spanish (Colombia)
-      'it-IT', // Italian (Italy)
-      'pt-BR', // Portuguese (Brazil)
-      'pt-PT', // Portuguese (Portugal)
-      'ru-RU', // Russian (Russia)
-      'nl-NL', // Dutch (Netherlands)
-      'pl-PL', // Polish (Poland)
-      'cs-CZ', // Czech (Czech Republic)
-      'da-DK', // Danish (Denmark)
-      'fi-FI', // Finnish (Finland)
-      'sv-SE', // Swedish (Sweden)
-      'no-NO', // Norwegian (Norway)
-      'tr-TR', // Turkish (Turkey)
-      'el-GR', // Greek (Greece)
-      'hu-HU', // Hungarian (Hungary)
-      'ro-RO', // Romanian (Romania)
-      'sk-SK', // Slovak (Slovakia)
-      'bg-BG', // Bulgarian (Bulgaria)
-      'hr-HR', // Croatian (Croatia)
-      'ca-ES', // Catalan (Spain)
-      // Middle East & Asia
-      'ar-SA', // Arabic (Saudi Arabia)
-      'ar-EG', // Arabic (Egypt)
-      'he-IL', // Hebrew (Israel)
-      'hi-IN', // Hindi (India)
-      'th-TH', // Thai (Thailand)
-      'vi-VN', // Vietnamese (Vietnam)
-      'id-ID', // Indonesian (Indonesia)
-      'ms-MY', // Malay (Malaysia)
-      'fil-PH', // Filipino (Philippines)
-      // Other
-      'af-ZA', // Afrikaans (South Africa)
+      // Chinese variants // 中文变体
+      'zh-CN', // Mandarin (Simplified, China) // 普通话（简体，中国）
+      'zh-TW', // Mandarin (Traditional, Taiwan) // 普通话（繁体，台湾）
+      'zh-HK', // Cantonese (Hong Kong) // 粤语（香港）
+      'yue-Hant-HK', // Cantonese (Traditional) // 粤语（繁体）
+      // English variants // 英语变体
+      'en-US', // English (United States) // 英语（美国）
+      'en-GB', // English (United Kingdom) // 英语（英国）
+      'en-AU', // English (Australia) // 英语（澳大利亚）
+      'en-CA', // English (Canada) // 英语（加拿大）
+      'en-IN', // English (India) // 英语（印度）
+      'en-NZ', // English (New Zealand) // 英语（新西兰）
+      'en-ZA', // English (South Africa) // 英语（南非）
+      // Japanese & Korean // 日语和韩语
+      'ja-JP', // Japanese (Japan) // 日语（日本）
+      'ko-KR', // Korean (South Korea) // 韩语（韩国）
+      // European languages // 欧洲语言
+      'de-DE', // German (Germany) // 德语（德国）
+      'fr-FR', // French (France) // 法语（法国）
+      'es-ES', // Spanish (Spain) // 西班牙语（西班牙）
+      'es-MX', // Spanish (Mexico) // 西班牙语（墨西哥）
+      'es-AR', // Spanish (Argentina) // 西班牙语（阿根廷）
+      'es-CO', // Spanish (Colombia) // 西班牙语（哥伦比亚）
+      'it-IT', // Italian (Italy) // 意大利语（意大利）
+      'pt-BR', // Portuguese (Brazil) // 葡萄牙语（巴西）
+      'pt-PT', // Portuguese (Portugal) // 葡萄牙语（葡萄牙）
+      'ru-RU', // Russian (Russia) // 俄语（俄罗斯）
+      'nl-NL', // Dutch (Netherlands) // 荷兰语（荷兰）
+      'pl-PL', // Polish (Poland) // 波兰语（波兰）
+      'cs-CZ', // Czech (Czech Republic) // 捷克语（捷克共和国）
+      'da-DK', // Danish (Denmark) // 丹麦语（丹麦）
+      'fi-FI', // Finnish (Finland) // 芬兰语（芬兰）
+      'sv-SE', // Swedish (Sweden) // 瑞典语（瑞典）
+      'no-NO', // Norwegian (Norway) // 挪威语（挪威）
+      'tr-TR', // Turkish (Turkey) // 土耳其语（土耳其）
+      'el-GR', // Greek (Greece) // 希腊语（希腊）
+      'hu-HU', // Hungarian (Hungary) // 匈牙利语（匈牙利）
+      'ro-RO', // Romanian (Romania) // 罗马尼亚语（罗马尼亚）
+      'sk-SK', // Slovak (Slovakia) // 斯洛伐克语（斯洛伐克）
+      'bg-BG', // Bulgarian (Bulgaria) // 保加利亚语（保加利亚）
+      'hr-HR', // Croatian (Croatia) // 克罗地亚语（克罗地亚）
+      'ca-ES', // Catalan (Spain) // 加泰罗尼亚语（西班牙）
+      // Middle East & Asia // 中东和亚洲
+      'ar-SA', // Arabic (Saudi Arabia) // 阿拉伯语（沙特阿拉伯）
+      'ar-EG', // Arabic (Egypt) // 阿拉伯语（埃及）
+      'he-IL', // Hebrew (Israel) // 希伯来语（以色列）
+      'hi-IN', // Hindi (India) // 印地语（印度）
+      'th-TH', // Thai (Thailand) // 泰语（泰国）
+      'vi-VN', // Vietnamese (Vietnam) // 越南语（越南）
+      'id-ID', // Indonesian (Indonesia) // 印尼语（印度尼西亚）
+      'ms-MY', // Malay (Malaysia) // 马来语（马来西亚）
+      'fil-PH', // Filipino (Philippines) // 菲律宾语（菲律宾）
+      // Other // 其他
+      'af-ZA', // Afrikaans (South Africa) // 南非荷兰语（南非）
       'uk-UA', // Ukrainian (Ukraine)
     ],
     supportedFormats: ['webm'], // MediaRecorder format
@@ -1100,14 +1124,14 @@ export const ASR_PROVIDERS: Record<ASRProviderId, ASRProviderConfig> = {
 };
 
 /**
- * Get all available TTS providers
+ * Get all available TTS providers // 获取所有可用的 TTS 提供商
  */
 export function getAllTTSProviders(): TTSProviderConfig[] {
   return Object.values(TTS_PROVIDERS);
 }
 
 /**
- * Get TTS provider by ID
+ * Get TTS provider by ID // 根据 ID 获取 TTS 提供商
  */
 export function getTTSProvider(providerId: TTSProviderId): TTSProviderConfig | undefined {
   return TTS_PROVIDERS[providerId];
@@ -1116,6 +1140,9 @@ export function getTTSProvider(providerId: TTSProviderId): TTSProviderConfig | u
 /**
  * Default voice for each TTS provider.
  * Used when switching providers or testing a non-active provider.
+ *
+ * 每个 TTS 提供商的默认语音。
+ * 在切换提供商或测试非活动提供商时使用。
  */
 export const DEFAULT_TTS_VOICES: Record<TTSProviderId, string> = {
   'openai-tts': 'alloy',
@@ -1140,21 +1167,21 @@ export const DEFAULT_TTS_MODELS: Record<TTSProviderId, string> = {
 };
 
 /**
- * Get voices for a specific TTS provider
+ * Get voices for a specific TTS provider // 获取特定 TTS 提供商的语音列表
  */
 export function getTTSVoices(providerId: TTSProviderId): TTSVoiceInfo[] {
   return TTS_PROVIDERS[providerId]?.voices || [];
 }
 
 /**
- * Get all available ASR providers
+ * Get all available ASR providers // 获取所有可用的 ASR 提供商
  */
 export function getAllASRProviders(): ASRProviderConfig[] {
   return Object.values(ASR_PROVIDERS);
 }
 
 /**
- * Get ASR provider by ID
+ * Get ASR provider by ID // 根据 ID 获取 ASR 提供商
  */
 export function getASRProvider(providerId: ASRProviderId): ASRProviderConfig | undefined {
   return ASR_PROVIDERS[providerId];

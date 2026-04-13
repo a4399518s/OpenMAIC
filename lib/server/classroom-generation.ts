@@ -180,7 +180,7 @@ export async function generateClassroom(
   const { model: languageModel, modelInfo, modelString, providerId, apiKey } = resolveModel({});
   log.info(`Using server-configured model: ${modelString}`);
 
-  // Fail fast if the resolved provider has no API key configured
+  // Fail fast if the resolved provider has no API key configured // 如果解析的提供商没有配置API密钥，快速失败
   if (isProviderKeyRequired(providerId) && !apiKey) {
     throw new Error(
       `No API key configured for provider "${providerId}". ` +
@@ -225,7 +225,7 @@ export async function generateClassroom(
   };
   const pdfText = pdfContent?.text || undefined;
 
-  // Resolve agents based on agentMode
+  // Resolve agents based on agentMode // 根据agentMode解析代理
   let agents: AgentInfo[];
   const agentMode = input.agentMode || 'default';
   if (agentMode === 'generate') {
@@ -249,7 +249,7 @@ export async function generateClassroom(
     scenesGenerated: 0,
   });
 
-  // Web search (optional, graceful degradation)
+  // Web search (optional, graceful degradation) // 网络搜索（可选，优雅降级）
   let researchContext: string | undefined;
   if (input.enableWebSearch) {
     const tavilyKey = resolveWebSearchApiKey();
@@ -326,8 +326,8 @@ export async function generateClassroom(
     style: 'interactive',
     createdAt: Date.now(),
     updatedAt: Date.now(),
-    // Embed agent configs so API-generated classrooms can hydrate
-    // the client-side agent registry without IndexedDB
+    // Embed agent configs so API-generated classrooms can hydrate // 嵌入代理配置以便API生成的教室可以水合
+    // the client-side agent registry without IndexedDB // 客户端代理注册表无需IndexedDB
     generatedAgentConfigs: agents.map((a, i) => ({
       id: a.id,
       name: a.name,
@@ -399,7 +399,7 @@ export async function generateClassroom(
     throw new Error('No scenes were generated');
   }
 
-  // Phase: Media generation (after all scenes generated)
+  // Phase: Media generation (after all scenes generated) // 阶段：媒体生成（所有场景生成后）
   if (input.enableImageGeneration || input.enableVideoGeneration) {
     await options.onProgress?.({
       step: 'generating_media',
@@ -418,7 +418,7 @@ export async function generateClassroom(
     }
   }
 
-  // Phase: TTS generation
+  // Phase: TTS generation // 阶段：TTS生成
   if (input.enableTTS) {
     await options.onProgress?.({
       step: 'generating_tts',

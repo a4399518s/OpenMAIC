@@ -56,11 +56,13 @@ export async function testNanoBananaConnectivity(
   const url = `${baseUrl}/v1beta/models`;
 
   // Try ?key= query param first (direct Google API), fall back to x-goog-api-key header (proxy)
+  // 首先尝试 ?key= 查询参数（直接 Google API），回退到 x-goog-api-key 头（代理）
   let response: Response | null = null;
   try {
     response = await fetch(`${url}?key=${config.apiKey}`, { method: 'GET' });
   } catch {
     // Direct API unreachable, try header auth
+    // 直接 API 无法访问，尝试头认证
   }
   if (!response || !response.ok) {
     try {
@@ -81,6 +83,7 @@ export async function testNanoBananaConnectivity(
   }
 
   // Parse error body for user-friendly message
+  // 解析错误体以获取用户友好的消息
   const text = await response.text().catch(() => '');
   if (response.status === 400 || response.status === 401 || response.status === 403) {
     return {
@@ -136,9 +139,11 @@ export async function generateWithNanoBanana(
   }
 
   // Find the image part (inlineData with base64)
+  // 查找图像部分（带 base64 的 inlineData）
   const imagePart = parts.find((p) => p.inlineData);
   if (!imagePart?.inlineData) {
     // Might have returned text only (e.g. if prompt was rejected)
+    // 可能只返回了文本（例如如果提示被拒绝）
     const textPart = parts.find((p) => p.text);
     throw new Error(`Gemini did not return an image. Response text: ${textPart?.text || 'none'}`);
   }

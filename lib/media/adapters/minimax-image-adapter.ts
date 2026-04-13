@@ -47,6 +47,7 @@ export async function generateWithMiniMaxImage(
   const data = await response.json();
 
   // Check for error response
+  // 检查错误响应
   if (data?.base_resp?.status_code !== 0 && data?.base_resp?.status_code !== undefined) {
     const code = data.base_resp.status_code;
     const msg = data.base_resp.status_msg || 'unknown error';
@@ -61,6 +62,7 @@ export async function generateWithMiniMaxImage(
   const imageUrl = imageUrls[0];
 
   // Determine dimensions from aspect ratio
+  // 根据宽高比确定尺寸
   let width = options.width || 1024;
   let height = options.height || 1024;
   if (!options.width && !options.height) {

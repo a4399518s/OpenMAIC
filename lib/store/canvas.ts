@@ -7,109 +7,134 @@ import type { PercentageGeometry } from '@/lib/types/action';
 
 /**
  * Spotlight options
+ * 聚光灯选项
  */
 export interface SpotlightOptions {
-  radius?: number; // Spotlight radius (pixels)
-  dimness?: number; // Background dimming level (0-1)
-  transition?: number; // Transition animation duration (milliseconds)
+  radius?: number; // Spotlight radius (pixels) / 聚光灯半径（像素）
+  dimness?: number; // Background dimming level (0-1) / 背景变暗级别（0-1）
+  transition?: number; // Transition animation duration (milliseconds) / 过渡动画时长（毫秒）
 }
 
 /**
  * Highlight overlay options
+ * 高亮覆盖层选项
  */
 export interface HighlightOverlayOptions {
-  color?: string; // Highlight color
-  opacity?: number; // Highlight opacity (0-1)
-  borderWidth?: number; // Border width
-  animated?: boolean; // Whether to animate
+  color?: string; // Highlight color / 高亮颜色
+  opacity?: number; // Highlight opacity (0-1) / 高亮不透明度（0-1）
+  borderWidth?: number; // Border width / 边框宽度
+  animated?: boolean; // Whether to animate / 是否动画
 }
 
 /**
  * Laser pointer options
+ * 激光指针选项
  */
 export interface LaserOptions {
-  color?: string; // Laser pointer color, default red
-  duration?: number; // Duration (milliseconds)
+  color?: string; // Laser pointer color, default red / 激光指针颜色，默认为红色
+  duration?: number; // Duration (milliseconds) / 持续时间（毫秒）
 }
 
 /**
  * Canvas Store - Manages all UI state of the Canvas editor
+ * Canvas存储库 - 管理Canvas编辑器的所有UI状态
  *
  * Responsibilities:
+ * 职责：
  * - Element selection state (selected, handling, editing)
+ * - 元素选择状态（已选、处理中、编辑中）
  * - Canvas viewport state (zoom, drag, ruler, grid)
+ * - Canvas视口状态（缩放、拖动、标尺、网格）
  * - Toolbar and panel state
+ * - 工具栏和面板状态
  * - Element being created
+ * - 正在创建的元素
  * - Rich text editing state
+ * - 富文本编辑状态
  * - Format painter state
+ * - 格式刷状态
  *
  * Note: Does not manage slide data (elements, background, etc.), which is managed by Scene Context
+ * 注意：不管理幻灯片数据（元素、背景等），这些由场景上下文管理
  */
 
 // ==================== Store Interface ====================
+// ==================== 存储库接口 ====================
 
 interface CanvasState {
   // ===== Element selection state =====
-  activeElementIdList: string[]; // Currently selected element IDs
-  handleElementId: string; // Element being operated (drag, resize, etc.)
-  activeGroupElementId: string; // Selected child element within a group
-  editingElementId: string; // Element being edited (e.g., text editing)
-  hiddenElementIdList: string[]; // Hidden element IDs
+  // ===== 元素选择状态 =====
+  activeElementIdList: string[]; // Currently selected element IDs / 当前选中的元素ID
+  handleElementId: string; // Element being operated (drag, resize, etc.) / 正在操作的元素（拖动、调整大小等）
+  activeGroupElementId: string; // Selected child element within a group / 组内选中的子元素
+  editingElementId: string; // Element being edited (e.g., text editing) / 正在编辑的元素（例如文本编辑）
+  hiddenElementIdList: string[]; // Hidden element IDs / 隐藏的元素ID
 
   // ===== Teaching feature state =====
-  spotlightElementId: string; // Element focused by spotlight
-  spotlightOptions: SpotlightOptions | null; // Spotlight configuration
-  spotlightMode: 'pixel' | 'percentage'; // Spotlight mode: pixel or percentage
-  spotlightPercentageGeometry: PercentageGeometry | null; // Percentage mode geometry info
-  highlightedElementIds: string[]; // Highlighted element IDs
-  highlightOptions: HighlightOverlayOptions | null; // Highlight configuration
-  laserElementId: string; // Element focused by laser pointer
-  laserOptions: LaserOptions | null; // Laser pointer configuration
-  zoomTarget: { elementId: string; scale: number } | null; // Zoom target
+  // ===== 教学功能状态 =====
+  spotlightElementId: string; // Element focused by spotlight / 聚光灯聚焦的元素
+  spotlightOptions: SpotlightOptions | null; // Spotlight configuration / 聚光灯配置
+  spotlightMode: 'pixel' | 'percentage'; // Spotlight mode: pixel or percentage / 聚光灯模式：像素或百分比
+  spotlightPercentageGeometry: PercentageGeometry | null; // Percentage mode geometry info / 百分比模式几何信息
+  highlightedElementIds: string[]; // Highlighted element IDs / 高亮的元素ID
+  highlightOptions: HighlightOverlayOptions | null; // Highlight configuration / 高亮配置
+  laserElementId: string; // Element focused by laser pointer / 激光指针聚焦的元素
+  laserOptions: LaserOptions | null; // Laser pointer configuration / 激光指针配置
+  zoomTarget: { elementId: string; scale: number } | null; // Zoom target / 缩放目标
 
   // ===== Canvas viewport state =====
-  canvasScale: number; // Canvas actual zoom scale
-  canvasPercentage: number; // Canvas percentage (used to calculate canvasScale)
-  viewportSize: number; // Viewport width base (default 1000px)
-  viewportRatio: number; // Viewport aspect ratio (default 0.5625, i.e. 16:9)
-  canvasDragged: boolean; // Whether canvas is being dragged
+  // ===== Canvas视口状态 =====
+  canvasScale: number; // Canvas actual zoom scale / Canvas实际缩放比例
+  canvasPercentage: number; // Canvas percentage (used to calculate canvasScale) / Canvas百分比（用于计算canvasScale）
+  viewportSize: number; // Viewport width base (default 1000px) / 视口宽度基准（默认1000px）
+  viewportRatio: number; // Viewport aspect ratio (default 0.5625, i.e. 16:9) / 视口宽高比（默认0.5625，即16:9）
+  canvasDragged: boolean; // Whether canvas is being dragged / Canvas是否正在拖动
 
   // ===== Display aids =====
-  showRuler: boolean; // Show ruler
-  gridLineSize: number; // Grid line size (0 means hidden)
+  // ===== 显示辅助 =====
+  showRuler: boolean; // Show ruler / 显示标尺
+  gridLineSize: number; // Grid line size (0 means hidden) / 网格线大小（0表示隐藏）
 
   // ===== Toolbar and panels =====
-  toolbarState: 'design' | 'ai' | 'elAnimation'; // Right toolbar state
-  showSelectPanel: boolean; // Selection panel
-  showSearchPanel: boolean; // Find and replace panel
+  // ===== 工具栏和面板 =====
+  toolbarState: 'design' | 'ai' | 'elAnimation'; // Right toolbar state / 右侧工具栏状态
+  showSelectPanel: boolean; // Selection panel / 选择面板
+  showSearchPanel: boolean; // Find and replace panel / 查找和替换面板
 
   // ===== Element creation =====
-  creatingElement: CreatingElement | null; // Element being created (needs draw-to-insert)
-  creatingCustomShape: boolean; // Drawing custom shape (arbitrary polygon)
+  // ===== 元素创建 =====
+  creatingElement: CreatingElement | null; // Element being created (needs draw-to-insert) / 正在创建的元素（需要绘制插入）
+  creatingCustomShape: boolean; // Drawing custom shape (arbitrary polygon) / 绘制自定义形状（任意多边形）
 
   // ===== Editing state =====
-  isScaling: boolean; // Element scaling in progress
-  clipingImageElementId: string; // Image being cropped
-  richTextAttrs: TextAttrs; // Rich text editing state
+  // ===== 编辑状态 =====
+  isScaling: boolean; // Element scaling in progress / 元素缩放进行中
+  clipingImageElementId: string; // Image being cropped / 正在裁剪的图像
+  richTextAttrs: TextAttrs; // Rich text editing state / 富文本编辑状态
 
   // ===== Format painter =====
-  textFormatPainter: TextFormatPainter | null; // Text format painter
-  shapeFormatPainter: ShapeFormatPainter | null; // Shape format painter
+  // ===== 格式刷 =====
+  textFormatPainter: TextFormatPainter | null; // Text format painter / 文本格式刷
+  shapeFormatPainter: ShapeFormatPainter | null; // Shape format painter / 形状格式刷
 
   // ===== Video playback =====
-  playingVideoElementId: string; // Video element currently playing
+  // ===== 视频播放 =====
+  playingVideoElementId: string; // Video element currently playing / 当前播放的视频元素
 
   // ===== Whiteboard =====
-  whiteboardOpen: boolean; // Whether whiteboard is open
-  whiteboardClearing: boolean; // Whiteboard clear animation in progress
+  // ===== 白板 =====
+  whiteboardOpen: boolean; // Whether whiteboard is open / 白板是否打开
+  whiteboardClearing: boolean; // Whiteboard clear animation in progress / 白板清除动画进行中
 
   // ===== Other =====
-  thumbnailsFocus: boolean; // Whether left thumbnail area is focused
-  editorAreaFocus: boolean; // Whether editor area is focused
-  disableHotkeys: boolean; // Whether hotkeys are disabled
-  selectedTableCells: string[]; // Selected table cells
+  // ===== 其他 =====
+  thumbnailsFocus: boolean; // Whether left thumbnail area is focused / 左侧缩略图区域是否聚焦
+  editorAreaFocus: boolean; // Whether editor area is focused / 编辑器区域是否聚焦
+  disableHotkeys: boolean; // Whether hotkeys are disabled / 快捷键是否禁用
+  selectedTableCells: string[]; // Selected table cells / 选中的表格单元格
 
   // ===== Actions =====
+  // ===== 操作 =====
 
   // ----- Element selection -----
   setActiveElementIdList: (ids: string[]) => void;

@@ -118,6 +118,7 @@ export async function testSeedanceConnectivity(
       },
     );
     // 401/403 means key invalid; anything else (404, 400, 200) means key works
+    // 401/403 表示密钥无效；其他任何情况（404、400、200）表示密钥有效
     if (response.status === 401 || response.status === 403) {
       const text = await response.text();
       return {
@@ -221,6 +222,7 @@ export async function pollSeedanceTask(
   }
 
   // queued or running
+  // 排队中或运行中
   return null;
 }
 

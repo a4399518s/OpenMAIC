@@ -1,11 +1,16 @@
 /**
  * PBL Generation - Agentic Loop using Vercel AI SDK
+ * PBL生成 - 使用Vercel AI SDK的Agent循环
  *
  * Core generation engine that designs a complete PBL project through
+ * 核心生成引擎，通过多步骤工具调用设计完整的PBL项目
  * multi-step tool calling with generateText + stopWhen.
+ * 使用generateText + stopWhen进行多步骤工具调用。
  *
  * Replaces PBL-Nano's Anthropic SDK direct calls with Vercel AI SDK
+ * 用Vercel AI SDK替换PBL-Nano的Anthropic SDK直接调用
  * for multi-model compatibility.
+ * 以实现多模型兼容性。
  */
 
 import { tool, stepCountIs } from 'ai';
@@ -34,9 +39,12 @@ export interface GeneratePBLCallbacks {
 
 /**
  * Generate a complete PBL project configuration using an agentic loop.
+ * 使用Agent循环生成完整的PBL项目配置。
  *
  * Uses Vercel AI SDK's generateText with tools and stopWhen to drive
+ * 使用Vercel AI SDK的generateText与tools和stopWhen来驱动
  * a multi-step conversation where the LLM designs the project by
+ * 多步骤对话，让LLM通过调用MCP工具来设计项目。
  * calling MCP tools.
  */
 export async function generatePBLContent(
@@ -47,6 +55,7 @@ export async function generatePBLContent(
   const { language } = config;
 
   // Initialize shared state
+  // 初始化共享状态
   const projectConfig: PBLProjectConfig = {
     projectInfo: { title: '', description: '' },
     agents: [],
@@ -55,6 +64,7 @@ export async function generatePBLContent(
   };
 
   // Create MCP instances operating on shared state
+  // 创建在共享状态上操作的MCP实例
   const modeMCP = new ModeMCP(
     ['project_info', 'agent', 'issueboard', 'idle'] as PBLMode[],
     'project_info' as PBLMode,
@@ -66,6 +76,7 @@ export async function generatePBLContent(
   callbacks?.onProgress?.('Starting PBL project generation...');
 
   // Define tools with Zod schemas, delegating to MCP instances
+  // 使用Zod模式定义工具，委托给MCP实例
   const pblTools = {
     set_mode: tool({
       description:
@@ -77,6 +88,7 @@ export async function generatePBLContent(
     }),
 
     // Project info tools
+    // 项目信息工具
     get_project_info: tool({
       description:
         'Get the current project information (title and description). Requires project_info mode.',
@@ -114,6 +126,7 @@ export async function generatePBLContent(
     }),
 
     // Agent tools
+    // Agent工具
     list_project_agents: tool({
       description: 'List all agent roles defined for the project. Requires agent mode.',
       inputSchema: z.object({}),
@@ -174,6 +187,7 @@ export async function generatePBLContent(
     }),
 
     // Issueboard tools
+    // 任务看板工具
     create_issueboard: tool({
       description: 'Create/reset the issueboard. Requires issueboard mode.',
       inputSchema: z.object({}),
@@ -281,6 +295,7 @@ export async function generatePBLContent(
   };
 
   // Run the agentic loop
+  // 运行Agent循环
   const systemPrompt = buildPBLSystemPrompt(config);
 
   const _result = await callLLM(
@@ -308,6 +323,7 @@ export async function generatePBLContent(
   );
 
   // Check if mode reached idle; if not, the LLM may have stopped early
+  // 检查是否到达idle模式；如果没有，LLM可能提前停止
   if (modeMCP.getCurrentMode() !== 'idle') {
     callbacks?.onProgress?.(
       'Warning: Generation did not reach idle mode. Project may be incomplete.',
@@ -317,6 +333,7 @@ export async function generatePBLContent(
   callbacks?.onProgress?.('PBL structure generated. Running post-processing...');
 
   // Post-processing: activate first issue and generate initial questions
+  // 后处理：激活第一个任务并生成初始问题
   await postProcessPBL(projectConfig, model, language, callbacks);
 
   callbacks?.onProgress?.('PBL project generation complete!');
@@ -326,9 +343,13 @@ export async function generatePBLContent(
 
 /**
  * Post-processing after the agentic loop:
+ * Agent循环后的后处理：
  * 1. Activate the first issue
+ * 1. 激活第一个任务
  * 2. Generate initial questions for it using the Question Agent
+ * 2. 使用问答Agent为其生成初始问题
  * 3. Add welcome message to chat
+ * 3. 添加欢迎消息到聊天
  */
 async function postProcessPBL(
   config: PBLProjectConfig,
@@ -343,6 +364,7 @@ async function postProcessPBL(
   }
 
   // Sort by index and activate first
+  // 按索引排序并激活第一个
   const sortedIssues = [...issueboard.issues].sort((a, b) => a.index - b.index);
   const firstIssue = sortedIssues[0];
   firstIssue.is_active = true;
@@ -351,6 +373,7 @@ async function postProcessPBL(
   callbacks?.onProgress?.(`Activating first issue: ${firstIssue.title}`);
 
   // Generate initial questions for the first issue
+  // 为第一个任务生成初始问题
   const questionAgent = agents.find((a) => a.name === firstIssue.question_agent_name);
   if (!questionAgent) {
     callbacks?.onProgress?.('Warning: Question agent not found for first issue.');
@@ -410,6 +433,7 @@ Format your response as a numbered list.`;
     firstIssue.generated_questions = generatedQuestions;
 
     // Add welcome message to chat
+    // 添加欢迎消息到聊天
     const welcomeMessage =
       language === 'zh-CN'
         ? `你好！我是这个任务的提问助手："${firstIssue.title}"\n\n为了引导你的学习，我准备了一些问题：\n\n${generatedQuestions}\n\n随时 @question 我来获取帮助或澄清！`

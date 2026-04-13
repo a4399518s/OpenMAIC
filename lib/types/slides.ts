@@ -812,6 +812,7 @@ export interface SlideTemplate {
 
 /**
  * @deprecated SlideData is deprecated, use Slide instead
+ * @deprecated SlideData已弃用，请使用Slide代替
  */
 export interface SlideData {
   id: string;

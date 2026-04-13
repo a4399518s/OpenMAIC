@@ -1,12 +1,15 @@
 /**
  * User Profile Store
+ * 用户配置存储库
  * Persists avatar, nickname & bio to localStorage
+ * 将头像、昵称和简介持久化到localStorage
  */
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 /** Predefined avatar options */
+/** 预定义的头像选项 */
 export const AVATAR_OPTIONS = [
   '/avatars/user.png',
   '/avatars/teacher-2.png',
@@ -19,6 +22,7 @@ export const AVATAR_OPTIONS = [
 
 export interface UserProfileState {
   /** Local avatar path or data-URL (for custom uploads) */
+  /** 本地头像路径或data-URL（用于自定义上传） */
   avatar: string;
   nickname: string;
   bio: string;

@@ -1,7 +1,9 @@
 /**
  * Canvas Element Operations Hook
+ * 画布元素操作 Hook
  *
  * Provides convenient element CRUD methods to avoid repetitive definitions in each component
+ * 提供便捷的元素CRUD方法，避免在每个组件中重复定义
  *
  * @example
  * function MyComponent() {
@@ -70,8 +72,9 @@ export function useCanvasOperations() {
 
   /**
    * Add element(s)
-   * @param element Single element or element array
-   * @param autoSelect Whether to auto-select newly added elements (default true)
+   * 添加元素
+   * @param element Single element or element array 单个元素或元素数组
+   * @param autoSelect Whether to auto-select newly added elements (default true) 是否自动选择新添加的元素（默认true）
    */
   const addElement = useCallback(
     (element: PPTElement | PPTElement[], autoSelect = true) => {
@@ -93,6 +96,9 @@ export function useCanvasOperations() {
   // Delete all selected elements
   // If a group member is selected for independent operation, delete that element first. Otherwise delete all selected elements.
   // If elementId is provided, only delete that element
+  // 删除所有选中的元素
+  // 如果选中了分组的成员进行独立操作，先删除该元素。否则删除所有选中的元素
+  // 如果提供了elementId，只删除该元素
   const deleteElement = (elementId?: string) => {
     let newElementList: PPTElement[] = [];
 
@@ -102,6 +108,7 @@ export function useCanvasOperations() {
       setActiveElementIdList(activeElementIdList.filter((id) => id !== elementId));
     } else {
       // Original logic: delete selected elements
+      // 原始逻辑：删除选中的元素
       if (!activeElementIdList.length) return;
 
       if (activeGroupElementId) {
@@ -117,6 +124,7 @@ export function useCanvasOperations() {
   };
 
   // Delete all elements on the page (regardless of selection)
+  // 删除页面上的所有元素（无论是否选中）
   const deleteAllElements = () => {
     if (!currentSlide.elements.length) return;
     setActiveElementIdList([]);
@@ -126,7 +134,8 @@ export function useCanvasOperations() {
 
   /**
    * Update element properties
-   * @param props Properties to update
+   * 更新元素属性
+   * @param props Properties to update 要更新的属性
    */
   const updateElement = useCallback(
     (data: UpdateElementData) => {
@@ -146,6 +155,7 @@ export function useCanvasOperations() {
 
   /**
    * Update slide content
+   * 更新幻灯片内容
    */
   const updateSlide = useCallback(
     (props: Partial<Slide>) => {
@@ -158,6 +168,7 @@ export function useCanvasOperations() {
 
   /**
    * Remove element properties
+   * 移除元素属性
    */
   const removeElementProps = useCallback(
     (data: RemovePropData) => {
@@ -179,6 +190,7 @@ export function useCanvasOperations() {
   );
 
   // Copy selected element data to clipboard
+  // 复制选中的元素数据到剪贴板
   const copyElement = () => {
     // if (!activeElementIdList.length) return
 
@@ -194,6 +206,7 @@ export function useCanvasOperations() {
   };
 
   // Copy and delete selected elements (cut)
+  // 复制并删除选中的元素（剪切）
   const cutElement = () => {
     // copyElement()
     // deleteElement()
@@ -201,6 +214,7 @@ export function useCanvasOperations() {
   };
 
   // Attempt to paste element data from clipboard
+  // 尝试从剪贴板粘贴元素数据
   const pasteElement = () => {
     // readClipboard().then(text => {
     //   pasteTextClipboardData(text)
@@ -209,12 +223,14 @@ export function useCanvasOperations() {
   };
 
   // Copy and immediately paste selected elements
+  // 立即复制并粘贴选中的元素
   const _quickCopyElement = () => {
     copyElement();
     pasteElement();
   };
 
   // Lock selected elements and clear selection state
+  // 锁定选中的元素并清除选择状态
   const lockElement = () => {
     const newElementList: PPTElement[] = JSON.parse(JSON.stringify(currentSlide.elements));
 
@@ -228,7 +244,8 @@ export function useCanvasOperations() {
 
   /**
    * Unlock an element and set it as the current selection
-   * @param handleElement The element to unlock
+   * 解锁元素并将其设为当前选择
+   * @param handleElement The element to unlock 要解锁的元素
    */
   const unlockElement = (handleElement: PPTElement) => {
     const newElementList: PPTElement[] = JSON.parse(JSON.stringify(currentSlide.elements));
@@ -257,6 +274,7 @@ export function useCanvasOperations() {
   };
 
   // Select all elements on the current page
+  // 选中当前页面上的所有元素
   const selectAllElements = () => {
     const unlockedElements = currentSlide.elements.filter(
       (el) => !el.lock && !hiddenElementIdList.includes(el.id),
@@ -266,6 +284,7 @@ export function useCanvasOperations() {
   };
 
   // Select a specific element
+  // 选择特定元素
   const selectElement = (id: string) => {
     if (handleElementId === id) return;
     if (hiddenElementIdList.includes(id)) return;
@@ -278,7 +297,8 @@ export function useCanvasOperations() {
 
   /**
    * Align all selected elements to the canvas
-   * @param command Alignment direction
+   * 将所有选中的元素对齐到画布
+   * @param command Alignment direction 对齐方向
    */
   const alignElementToCanvas = (command: ElementAlignCommands) => {
     const viewportWidth = viewportSize;
@@ -290,6 +310,7 @@ export function useCanvasOperations() {
       if (!activeElementIdList.includes(element.id)) continue;
 
       // Center horizontally and vertically
+      // 水平和垂直居中
       if (command === ElementAlignCommands.CENTER) {
         const offsetY = minY + (maxY - minY) / 2 - viewportHeight / 2;
         const offsetX = minX + (maxX - minX) / 2 - viewportWidth / 2;
@@ -304,30 +325,35 @@ export function useCanvasOperations() {
       }
 
       // Center vertically
+      // 垂直居中
       else if (command === ElementAlignCommands.VERTICAL) {
         const offsetY = minY + (maxY - minY) / 2 - viewportHeight / 2;
         element.top = element.top - offsetY;
       }
 
       // Align to bottom
+      // 底部对齐
       else if (command === ElementAlignCommands.BOTTOM) {
         const offsetY = maxY - viewportHeight;
         element.top = element.top - offsetY;
       }
 
       // Align to left
+      // 左侧对齐
       else if (command === ElementAlignCommands.LEFT) {
         const offsetX = minX - 0;
         element.left = element.left - offsetX;
       }
 
       // Center horizontally
+      // 水平居中
       else if (command === ElementAlignCommands.HORIZONTAL) {
         const offsetX = minX + (maxX - minX) / 2 - viewportWidth / 2;
         element.left = element.left - offsetX;
       }
 
       // Align to right
+      // 右侧对齐
       else if (command === ElementAlignCommands.RIGHT) {
         const offsetX = maxX - viewportWidth;
         element.left = element.left - offsetX;
@@ -340,8 +366,10 @@ export function useCanvasOperations() {
 
   /**
    * Adjust element z-order
-   * @param element The element to reorder
+   * 调整元素的Z顺序
+   * @param element The element to reorder 要重新排序的元素
    * @param command Reorder command: move up, move down, bring to front, send to back
+   * 重排序命令：上移、下移、置于顶层、置于底层
    */
   const orderElement = (element: PPTElement, command: ElementOrderCommands) => {
     let newElementList;
@@ -363,6 +391,7 @@ export function useCanvasOperations() {
 
   /**
    * Check if current selected elements can be grouped
+   * 检查当前选中的元素是否可以组合
    */
   const _canCombine = useMemo(() => {
     if (activeElementList.length < 2) return false;
@@ -376,17 +405,21 @@ export function useCanvasOperations() {
 
   /**
    * Group current selected elements: assign the same group ID to all selected elements
+   * 组合当前选中的元素：为所有选中的元素分配相同的组ID
    */
   const combineElements = () => {
     if (!activeElementList.length) return;
 
     // Create a new element list for subsequent operations
+    // 创建新元素列表以供后续操作
     let newElementList: PPTElement[] = JSON.parse(JSON.stringify(currentSlide.elements));
 
     // Generate group ID
+    // 生成组ID
     const groupId = nanoid(10);
 
     // Collect elements to be grouped and assign the unique group ID
+    // 收集要分组的元素并分配唯一的组ID
     const combineElementList: PPTElement[] = [];
     for (const element of newElementList) {
       if (activeElementIdList.includes(element.id)) {
@@ -398,6 +431,9 @@ export function useCanvasOperations() {
     // Ensure all group members have consecutive z-order levels:
     // First find the highest z-level member, remove all group members from the element list,
     // then insert the collected group members back at the appropriate position based on the highest level
+    // 确保所有分组成员具有连续的Z顺序级别：
+    // 首先找到最高Z级别的成员，从元素列表中移除所有分组成员，
+    // 然后根据最高级别将收集的分组成员重新插入到适当位置
     const combineElementMaxLevel = newElementList.findIndex(
       (_element) => _element.id === combineElementList[combineElementList.length - 1].id,
     );
@@ -415,6 +451,7 @@ export function useCanvasOperations() {
 
   /**
    * Ungroup elements: remove the group ID from selected elements
+   * 取消元素分组：从选中的元素中移除组ID
    */
   const uncombineElements = () => {
     if (!activeElementList.length) return;
@@ -428,7 +465,9 @@ export function useCanvasOperations() {
     updateSlide({ elements: newElementList });
 
     // After ungrouping, reset active element state
+    // 取消分组后，重置活动元素状态
     // Default to the currently handled element, or empty if none exists
+    // 默认设为当前处理的元素，如果没有则为空
     const handleElementIdList = handleElementId ? [handleElementId] : [];
     setActiveElementIdList(handleElementIdList);
 
@@ -437,7 +476,8 @@ export function useCanvasOperations() {
 
   /**
    * Update background
-   * @param background New background settings
+   * 更新背景
+   * @param background New background settings 新背景设置
    */
   const updateBackground = useCallback(
     (background: SlideContent['canvas']['background']) => {
@@ -450,7 +490,8 @@ export function useCanvasOperations() {
 
   /**
    * Update theme
-   * @param theme Theme settings (partial)
+   * 更新主题
+   * @param theme Theme settings (partial) 主题设置（部分）
    */
   const updateTheme = useCallback(
     (theme: Partial<SlideContent['canvas']['theme']>) => {
@@ -466,8 +507,9 @@ export function useCanvasOperations() {
 
   /**
    * Spotlight focus on an element
-   * @param elementId Element ID
-   * @param options Spotlight options
+   * 聚光灯聚焦到元素
+   * @param elementId Element ID 元素ID
+   * @param options Spotlight options 聚光灯选项
    */
   const spotlightElement = useCallback((elementId: string, options?: SpotlightOptions) => {
     useCanvasStore.getState().setSpotlight(elementId, options);
@@ -475,6 +517,7 @@ export function useCanvasOperations() {
 
   /**
    * Clear spotlight
+   * 清除聚光灯
    */
   const clearSpotlight = useCallback(() => {
     useCanvasStore.getState().clearSpotlight();
@@ -482,8 +525,9 @@ export function useCanvasOperations() {
 
   /**
    * Highlight elements
-   * @param elementIds Element ID list
-   * @param options Highlight options
+   * 高亮元素
+   * @param elementIds Element ID list 元素ID列表
+   * @param options Highlight options 高亮选项
    */
   const highlightElements = useCallback(
     (elementIds: string[], options?: HighlightOverlayOptions) => {
@@ -494,6 +538,7 @@ export function useCanvasOperations() {
 
   /**
    * Clear highlight
+   * 清除高亮
    */
   const clearHighlight = useCallback(() => {
     useCanvasStore.getState().clearHighlight();
@@ -501,8 +546,9 @@ export function useCanvasOperations() {
 
   /**
    * Laser pointer effect
-   * @param elementId Element ID
-   * @param options Laser pointer options
+   * 激光笔效果
+   * @param elementId Element ID 元素ID
+   * @param options Laser pointer options 激光笔选项
    */
   const laserElement = useCallback(
     (elementId: string, options?: { color?: string; duration?: number }) => {
@@ -513,6 +559,7 @@ export function useCanvasOperations() {
 
   /**
    * Clear laser pointer
+   * 清除激光笔
    */
   const clearLaser = useCallback(() => {
     useCanvasStore.getState().clearLaser();
@@ -520,8 +567,9 @@ export function useCanvasOperations() {
 
   /**
    * Zoom an element
-   * @param elementId Element ID
-   * @param scale Zoom scale
+   * 缩放元素
+   * @param elementId Element ID 元素ID
+   * @param scale Zoom scale 缩放比例
    */
   const zoomElement = useCallback((elementId: string, scale: number) => {
     useCanvasStore.getState().setZoom(elementId, scale);
@@ -529,6 +577,7 @@ export function useCanvasOperations() {
 
   /**
    * Clear zoom
+   * 清除缩放
    */
   const clearZoom = useCallback(() => {
     useCanvasStore.getState().clearZoom();
@@ -536,6 +585,7 @@ export function useCanvasOperations() {
 
   /**
    * Clear all teaching effects (spotlight + highlight + laser + zoom)
+   * 清除所有教学效果（聚光灯 + 高亮 + 激光笔 + 缩放）
    */
   const clearAllEffects = useCallback(() => {
     useCanvasStore.getState().clearSpotlight();
@@ -584,4 +634,5 @@ export function useCanvasOperations() {
 }
 
 // Export type
+// 导出类型
 export type CanvasOperations = ReturnType<typeof useCanvasOperations>;

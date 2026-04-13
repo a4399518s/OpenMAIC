@@ -1,5 +1,6 @@
 /**
  * Top-level pipeline orchestration.
+ * 顶层流水线编排。创建会话并运行完整的生成流水线。
  * Creates sessions and runs the full generation pipeline.
  */
 
@@ -27,6 +28,7 @@ export function createGenerationSession(requirements: UserRequirements): Generat
 }
 
 // For full testing
+// 完整测试
 export async function runGenerationPipeline(
   session: GenerationSession,
   store: StageStore,
@@ -35,6 +37,7 @@ export async function runGenerationPipeline(
 ): Promise<GenerationResult<GenerationSession>> {
   try {
     // Stage 1: Generate Scene Outlines from Requirements
+    // 第一阶段：根据需求生成场景大纲
     callbacks?.onProgress?.({
       ...session.progress,
       currentStage: 1,
@@ -44,8 +47,8 @@ export async function runGenerationPipeline(
 
     const outlinesResult = await generateSceneOutlinesFromRequirements(
       session.requirements,
-      undefined, // No PDF text in this flow
-      undefined, // No PDF images in this flow
+      undefined, // No PDF text in this flow 此流程中无PDF文本
+      undefined, // No PDF images in this flow 此流程中无PDF图片
       aiCall,
       callbacks,
     );
@@ -56,6 +59,7 @@ export async function runGenerationPipeline(
     callbacks?.onStageComplete?.(1, session.sceneOutlines);
 
     // Stage 2: Generate Full Scenes
+    // 第二阶段：生成完整场景
     callbacks?.onProgress?.({
       ...session.progress,
       currentStage: 2,
@@ -71,6 +75,7 @@ export async function runGenerationPipeline(
     callbacks?.onStageComplete?.(2, scenesResult.data);
 
     // Complete
+    // 完成
     session.completedAt = new Date();
     session.progress = {
       currentStage: 2,

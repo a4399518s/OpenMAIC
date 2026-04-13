@@ -1,8 +1,11 @@
 /**
  * Project MCP - Manages project info (title + description) during PBL generation.
+ * 项目MCP - 在PBL生成过程中管理项目信息（标题+描述）。
  *
  * Migrated from PBL-Nano. No HTML rendering, no list_tools().
+ * 从PBL-Nano迁移。无HTML渲染，无list_tools()。
  * Operates directly on a shared PBLProjectConfig.
+ * 直接在共享的PBLProjectConfig上操作。
  */
 
 import type { PBLProjectConfig, PBLToolResult } from '../types';

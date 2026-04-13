@@ -1,7 +1,9 @@
 /**
  * Stage API - Mode & Stage Meta Management
+ * 模式与Stage元数据管理
  *
  * Factory functions that create the mode and stage namespaces of the Stage API.
+ * 工厂函数，创建Stage API的模式和stage命名空间。
  */
 
 import type { Stage, StageMode } from '@/lib/types/stage';
@@ -9,6 +11,7 @@ import type { StageStore, APIResult } from './stage-api-types';
 
 /**
  * Create the mode management API
+ * 创建模式管理API
  *
  * @param store - Zustand store instance
  * @returns Mode namespace API
@@ -17,6 +20,7 @@ export function createModeAPI(store: StageStore) {
   return {
     /**
      * Set mode
+     * 设置模式
      *
      * @param newMode - New mode
      */
@@ -31,6 +35,7 @@ export function createModeAPI(store: StageStore) {
 
     /**
      * Get current mode
+     * 获取当前模式
      *
      * @returns Current mode
      */
@@ -47,6 +52,7 @@ export function createModeAPI(store: StageStore) {
 
 /**
  * Create the stage meta management API
+ * 创建stage元数据管理API
  *
  * @param store - Zustand store instance
  * @returns Stage namespace API
@@ -55,6 +61,7 @@ export function createStageMetaAPI(store: StageStore) {
   return {
     /**
      * Get Stage info
+     * 获取Stage信息
      *
      * @returns Stage object
      */
@@ -74,6 +81,7 @@ export function createStageMetaAPI(store: StageStore) {
 
     /**
      * Update Stage info
+     * 更新Stage信息
      *
      * @param updates - Fields to update
      * @returns Whether successful

@@ -1,8 +1,11 @@
 /**
  * Stage API - Default Content & Utility Functions
+ * 默认内容和实用函数
  *
  * Shared utility functions for ID generation, scene validation,
+ * 共享实用函数，用于ID生成、场景验证、
  * and default content creation.
+ * 和默认内容创建。
  */
 
 import { nanoid } from 'nanoid';
@@ -17,9 +20,11 @@ import type {
 } from '@/lib/types/stage';
 
 // ==================== Utility Functions ====================
+// ==================== 实用函数 ====================
 
 /**
  * Generate a unique ID
+ * 生成唯一ID
  */
 export function generateId(prefix?: string): string {
   return prefix ? `${prefix}_${nanoid(10)}` : nanoid(10);
@@ -27,6 +32,7 @@ export function generateId(prefix?: string): string {
 
 /**
  * Validate whether a Scene ID exists
+ * 验证场景ID是否存在
  */
 export function validateSceneId(scenes: Scene[], sceneId: string): boolean {
   return scenes.some((s) => s.id === sceneId);
@@ -34,6 +40,7 @@ export function validateSceneId(scenes: Scene[], sceneId: string): boolean {
 
 /**
  * Get a Scene
+ * 获取场景
  */
 export function getScene(scenes: Scene[], sceneId: string): Scene | null {
   return scenes.find((s) => s.id === sceneId) || null;
@@ -41,6 +48,7 @@ export function getScene(scenes: Scene[], sceneId: string): Scene | null {
 
 /**
  * Create default SlideContent
+ * 创建默认SlideContent
  */
 export function createDefaultSlideContent(): SlideContent {
   return {
@@ -48,7 +56,7 @@ export function createDefaultSlideContent(): SlideContent {
     canvas: {
       id: generateId('slide'),
       viewportSize: 1000,
-      viewportRatio: 0.5625, // 16:9
+      viewportRatio: 0.5625, // 16:9 16:9
       theme: {
         backgroundColor: '#ffffff',
         themeColors: ['#5b9bd5', '#ed7d31', '#a5a5a5', '#ffc000', '#4472c4'],
@@ -73,6 +81,7 @@ export function createDefaultSlideContent(): SlideContent {
 
 /**
  * Create default QuizContent
+ * 创建默认QuizContent
  */
 export function createDefaultQuizContent(): QuizContent {
   return {
@@ -83,6 +92,7 @@ export function createDefaultQuizContent(): QuizContent {
 
 /**
  * Create default InteractiveContent
+ * 创建默认InteractiveContent
  */
 export function createDefaultInteractiveContent(): InteractiveContent {
   return {
@@ -93,6 +103,7 @@ export function createDefaultInteractiveContent(): InteractiveContent {
 
 /**
  * Create default PBLContent
+ * 创建默认PBLContent
  */
 export function createDefaultPBLContent(): PBLContent {
   return {
@@ -108,6 +119,7 @@ export function createDefaultPBLContent(): PBLContent {
 
 /**
  * Create default Content based on type
+ * 根据类型创建默认内容
  */
 export function createDefaultContent(type: SceneType): SceneContent {
   switch (type) {

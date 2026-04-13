@@ -1,8 +1,11 @@
 /**
  * Agent MCP - Manages project agent roles during PBL generation.
+ * Agent MCP - 在PBL生成过程中管理项目Agent角色。
  *
  * Migrated from PBL-Nano. No HTML rendering, no list_tools(), no hardcoded model.
+ * 从PBL-Nano迁移。无HTML渲染，无list_tools()，无硬编码模型。
  * Operates directly on a shared PBLProjectConfig.
+ * 直接在共享的PBLProjectConfig上操作。
  */
 
 import type { PBLProjectConfig, PBLAgent, PBLRoleDivision, PBLToolResult } from '../types';

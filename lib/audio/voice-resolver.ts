@@ -12,15 +12,20 @@ export interface ResolvedVoice {
  * Resolve the TTS provider + voice for an agent.
  * 1. If agent has voiceConfig and the voice is still valid, use it
  * 2. Otherwise, use the first available provider + deterministic voice by index
+ *
+ * 解析 TTS 提供商和语音配置：
+ * 1. 如果代理有 voiceConfig 且语音仍然有效，使用它
+ * 2. 否则，使用第一个可用的提供商 + 基于索引的确定性语音
  */
 export function resolveAgentVoice(
   agent: AgentConfig,
   agentIndex: number,
   availableProviders: ProviderWithVoices[],
 ): ResolvedVoice {
-  // Agent-specific config
+  // Agent-specific config // 代理特定配置
   if (agent.voiceConfig) {
     // Browser-native voices are dynamic (not in static registry), so skip validation
+    // 浏览器原生语音是动态的（不在静态注册表中），因此跳过验证
     if (agent.voiceConfig.providerId === 'browser-native-tts') {
       return {
         providerId: agent.voiceConfig.providerId,
@@ -39,6 +44,7 @@ export function resolveAgentVoice(
   }
 
   // Fallback: first available provider, deterministic voice
+  // 后备方案：第一个可用的提供商，确定性语音
   if (availableProviders.length > 0) {
     const first = availableProviders[0];
     return {
@@ -53,6 +59,9 @@ export function resolveAgentVoice(
 /**
  * Get the list of voice IDs for a TTS provider.
  * For browser-native-tts, returns empty (browser voices are dynamic).
+ *
+ * 获取 TTS 提供商的语音 ID 列表。
+ * 对于 browser-native-tts，返回空数组（浏览器语音是动态的）。
  */
 export function getServerVoiceList(providerId: TTSProviderId): string[] {
   if (providerId === 'browser-native-tts') return [];
@@ -70,14 +79,18 @@ export interface ModelVoiceGroup {
 export interface ProviderWithVoices {
   providerId: TTSProviderId;
   providerName: string;
-  voices: Array<{ id: string; name: string }>; // keep for backward compat
-  modelGroups: ModelVoiceGroup[]; // voices grouped by model
+  voices: Array<{ id: string; name: string }>; // keep for backward compat // 保留以保持向后兼容性
+  modelGroups: ModelVoiceGroup[]; // voices grouped by model // 按模型分组的语音
 }
 
 /**
  * Get all available providers and their voices for the voice picker UI.
  * A provider is available if it has an API key or is server-configured.
  * Browser-native-tts is excluded (no static voice list).
+ *
+ * 获取语音选择器 UI 中所有可用的提供商及其语音。
+ * 如果提供商有 API 密钥或服务器配置，则该提供商可用。
+ * 排除 browser-native-tts（无静态语音列表）。
  */
 export function getAvailableProvidersWithVoices(
   ttsProvidersConfig: Record<
@@ -99,7 +112,7 @@ export function getAvailableProvidersWithVoices(
     if (hasApiKey || isServerConfigured) {
       const allVoices = config.voices.map((v) => ({ id: v.id, name: v.name }));
 
-      // Build model groups
+      // Build model groups // 构建模型组
       const modelGroups: ModelVoiceGroup[] = [];
       if (config.models.length > 0) {
         for (const model of config.models) {
@@ -114,6 +127,7 @@ export function getAvailableProvidersWithVoices(
         }
       } else {
         // Provider has no model concept (Azure, Browser Native, Doubao)
+        // 提供商没有模型概念（Azure、浏览器原生、Doubao）
         modelGroups.push({
           modelId: '',
           modelName: config.name,

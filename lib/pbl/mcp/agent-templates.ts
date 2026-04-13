@@ -1,7 +1,9 @@
 /**
  * Agent template prompts for PBL Question and Judge agents.
+ * PBL问答Agent和评判Agent的模板提示词。
  *
  * Migrated from PBL-Nano with multi-language support.
+ * 从PBL-Nano迁移，支持多语言。
  */
 
 export function getQuestionAgentPrompt(language: string = 'en-US'): string {

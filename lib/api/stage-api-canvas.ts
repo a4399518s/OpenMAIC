@@ -1,9 +1,13 @@
 /**
  * Stage API - Canvas Operations
+ * 画布操作
  *
  * Factory function that creates the canvas namespace of the Stage API.
+ * 工厂函数，创建Stage API的画布命名空间。
  * Handles background, theme, highlight, spotlight, laser, and zoom effects.
+ * 处理背景、主题、高亮、聚光灯、激光和缩放效果。
  * Uses useCanvasStore for visual overlay effects.
+ * 使用useCanvasStore进行视觉叠加效果。
  */
 
 import type { SlideContent } from '@/lib/types/stage';
@@ -14,6 +18,7 @@ import { getScene } from './stage-api-defaults';
 
 /**
  * Create the canvas operations API
+ * 创建画布操作API
  *
  * @param store - Zustand store instance
  * @returns Canvas namespace API
@@ -22,6 +27,7 @@ export function createCanvasAPI(store: StageStore) {
   return {
     /**
      * Set background
+     * 设置背景
      *
      * @param sceneId - Scene ID
      * @param background - Background settings
@@ -65,6 +71,7 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Set theme
+     * 设置主题
      *
      * @param sceneId - Scene ID
      * @param theme - Theme settings
@@ -111,8 +118,10 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Highlight an element (teaching feature)
+     * 高亮元素（教学功能）
      *
      * Emphasize an element by adding a highlight border or shadow
+     * 通过添加高亮边框或阴影来强调元素
      *
      * @param sceneId - Scene ID
      * @param elementId - Element ID
@@ -129,6 +138,8 @@ export function createCanvasAPI(store: StageStore) {
       try {
         // Use the new Canvas Store highlight overlay API
         // Advantage: does not modify the element itself, purely visual effect
+        // 使用新的Canvas Store高亮叠加API
+        // 优点：不修改元素本身，纯视觉效果
         const canvasStore = useCanvasStore.getState();
         canvasStore.setHighlight([elementId], {
           color,
@@ -138,6 +149,7 @@ export function createCanvasAPI(store: StageStore) {
         });
 
         // If duration is set, automatically clear the highlight
+        // 如果设置了duration，自动清除高亮
         if (duration) {
           setTimeout(() => {
             canvasStore.clearHighlight();
@@ -152,9 +164,12 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Spotlight effect (teaching feature)
+     * 聚光灯效果（教学功能）
      *
      * Highlight a specific element while dimming everything else
+     * 在暗化其他元素的同时高亮特定元素
      * Note: this requires a mask layer in the frontend rendering layer
+     * 注意：这需要在前端渲染层中使用遮罩层
      *
      * @param sceneId - Scene ID
      * @param elementId - Element ID
@@ -168,10 +183,12 @@ export function createCanvasAPI(store: StageStore) {
     ): APIResult<boolean> {
       try {
         // Use Canvas Store's spotlight API
+        // 使用Canvas Store的聚光灯API
         const canvasStore = useCanvasStore.getState();
         canvasStore.setSpotlight(elementId, options);
 
         // If duration is set, automatically clear the spotlight
+        // 如果设置了duration，自动清除聚光灯
         if (options.duration) {
           setTimeout(() => {
             canvasStore.clearSpotlight();
@@ -186,6 +203,7 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Clear all highlight and spotlight effects
+     * 清除所有高亮和聚光灯效果
      *
      * @param sceneId - Scene ID
      * @returns Whether successful
@@ -193,6 +211,7 @@ export function createCanvasAPI(store: StageStore) {
     clearHighlights(_sceneId: string): APIResult<boolean> {
       try {
         // Use Canvas Store to clear all teaching effects
+        // 使用Canvas Store清除所有教学效果
         const canvasStore = useCanvasStore.getState();
         canvasStore.clearHighlight();
         canvasStore.clearSpotlight();
@@ -205,6 +224,7 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Clear spotlight effect
+     * 清除聚光灯效果
      *
      * @returns Whether successful
      */
@@ -220,6 +240,7 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Set percentage-mode spotlight
+     * 设置百分比模式聚光灯
      *
      * @param sceneId - Scene ID
      * @param elementId - Element ID
@@ -251,6 +272,7 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Set laser pointer effect
+     * 设置激光指针效果
      *
      * @param sceneId - Scene ID
      * @param elementId - Element ID
@@ -282,6 +304,7 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Clear laser pointer effect
+     * 清除激光指针效果
      *
      * @param sceneId - Scene ID
      * @returns Whether successful
@@ -298,6 +321,7 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Set zoom effect
+     * 设置缩放效果
      *
      * @param sceneId - Scene ID
      * @param elementId - Element ID
@@ -322,6 +346,7 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Clear zoom effect
+     * 清除缩放效果
      *
      * @param sceneId - Scene ID
      * @returns Whether successful
@@ -338,6 +363,7 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Clear all visual effects (spotlight, laser, zoom, etc.)
+     * 清除所有视觉效果（聚光灯、激光、缩放等）
      *
      * @param sceneId - Scene ID
      * @returns Whether successful
@@ -354,6 +380,7 @@ export function createCanvasAPI(store: StageStore) {
 
     /**
      * Highlight multiple elements in batch
+     * 批量高亮多个元素
      *
      * @param sceneId - Scene ID
      * @param elementIds - Element ID list

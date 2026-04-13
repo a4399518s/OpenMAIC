@@ -1,8 +1,11 @@
 /**
  * Server-side media and TTS generation for classrooms.
+ * 教室的服务器端媒体和TTS生成。
  *
  * Generates image/video files and TTS audio for a classroom,
+ * 为教室生成图像/视频文件和TTS音频，
  * writes them to disk, and returns serving URL mappings.
+ * 将它们写入磁盘，并返回服务URL映射。
  */
 
 import { promises as fs } from 'fs';
@@ -40,13 +43,16 @@ const log = createLogger('ClassroomMedia');
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 辅助函数
+// ---------------------------------------------------------------------------
 
 async function ensureDir(dir: string) {
   await fs.mkdir(dir, { recursive: true });
 }
 
-const DOWNLOAD_TIMEOUT_MS = 120_000; // 2 minutes
-const DOWNLOAD_MAX_SIZE = 100 * 1024 * 1024; // 100 MB
+const DOWNLOAD_TIMEOUT_MS = 120_000; // 2 minutes // 超时120_000毫秒（2分钟）
+const DOWNLOAD_MAX_SIZE = 100 * 1024 * 1024; // 100 MB // 最大100MB
 
 async function downloadToBuffer(url: string): Promise<Buffer> {
   const resp = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
@@ -65,6 +71,9 @@ function mediaServingUrl(baseUrl: string, classroomId: string, subPath: string):
 // ---------------------------------------------------------------------------
 // Image / Video generation
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 图像/视频生成
+// ---------------------------------------------------------------------------
 
 export async function generateMediaForClassroom(
   outlines: SceneOutline[],
@@ -74,18 +83,20 @@ export async function generateMediaForClassroom(
   const mediaDir = path.join(CLASSROOMS_DIR, classroomId, 'media');
   await ensureDir(mediaDir);
 
-  // Collect all media generation requests from outlines
+  // Collect all media generation requests from outlines // 从大纲收集所有媒体生成请求
   const requests = outlines.flatMap((o) => o.mediaGenerations ?? []);
   if (requests.length === 0) return {};
 
-  // Resolve providers
+  // Resolve providers // 解析提供商
   const imageProviderIds = Object.keys(getServerImageProviders());
   const videoProviderIds = Object.keys(getServerVideoProviders());
 
   const mediaMap: Record<string, string> = {};
 
   // Separate image and video requests, generate each type sequentially
+  // 分离图像和视频请求，按类型顺序生成
   // but run the two types in parallel (providers often have limited concurrency).
+  // 但并行运行两种类型（提供商通常有有限的并发限制）。
   const imageRequests = requests.filter((r) => r.type === 'image' && imageProviderIds.length > 0);
   const videoRequests = requests.filter((r) => r.type === 'video' && videoProviderIds.length > 0);
 
@@ -171,6 +182,9 @@ export async function generateMediaForClassroom(
 // ---------------------------------------------------------------------------
 // Placeholder replacement in scene content
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// 场景内容中的占位符替换
+// ---------------------------------------------------------------------------
 
 export function replaceMediaPlaceholders(scenes: Scene[], mediaMap: Record<string, string>): void {
   if (Object.keys(mediaMap).length === 0) return;
@@ -200,6 +214,9 @@ export function replaceMediaPlaceholders(scenes: Scene[], mediaMap: Record<strin
 // ---------------------------------------------------------------------------
 // TTS generation
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// TTS生成
+// ---------------------------------------------------------------------------
 
 export async function generateTTSForClassroom(
   scenes: Scene[],
@@ -209,7 +226,7 @@ export async function generateTTSForClassroom(
   const audioDir = path.join(CLASSROOMS_DIR, classroomId, 'audio');
   await ensureDir(audioDir);
 
-  // Resolve TTS provider (exclude browser-native-tts)
+  // Resolve TTS provider (exclude browser-native-tts) // 解析TTS提供商（排除browser-native-tts）
   const ttsProviderIds = Object.keys(getServerTTSProviders()).filter(
     (id) => id !== 'browser-native-tts',
   );
@@ -232,7 +249,9 @@ export async function generateTTSForClassroom(
     if (!scene.actions) continue;
 
     // Split long speech actions into multiple shorter ones before TTS generation,
+    // 在TTS生成之前将长语音动作分割成多个较短的语音动作，
     // mirroring the client-side approach. Each sub-action gets its own audio file.
+    // 模仿客户端方法。每个子动作获得自己的音频文件。
     scene.actions = splitLongSpeechActions(scene.actions, providerId);
 
     for (const action of scene.actions) {

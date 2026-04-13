@@ -4,7 +4,12 @@
  * Factory pattern for routing TTS requests to appropriate provider implementations.
  * Follows the same architecture as lib/ai/providers.ts for consistency.
  *
- * Currently Supported Providers:
+ * TTS（文字转语音）提供商实现
+ *
+ * 工厂模式，用于将 TTS 请求路由到适当的提供商实现。
+ * 遵循与 lib/ai/providers.ts 相同的架构以保持一致性。
+ *
+ * Currently Supported Providers: // 当前支持的提供商：
  * - OpenAI TTS: https://platform.openai.com/docs/guides/text-to-speech
  * - Azure TTS: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/text-to-speech
  * - GLM TTS: https://docs.bigmodel.cn/cn/guide/models/sound-and-video/glm-tts
@@ -14,13 +19,13 @@
  * - ElevenLabs TTS: https://elevenlabs.io/docs/api-reference/text-to-speech/convert
  * - Browser Native: Web Speech API (client-side only)
  *
- * HOW TO ADD A NEW PROVIDER:
+ * HOW TO ADD A NEW PROVIDER: // 如何添加新提供商：
  *
- * 1. Add provider ID to TTSProviderId in lib/audio/types.ts
- *    Example: | 'elevenlabs-tts'
+ * 1. Add provider ID to TTSProviderId in lib/audio/types.ts // 1. 在 lib/audio/types.ts 中添加提供商 ID
+ *    Example: | 'elevenlabs-tts' // 示例：| 'elevenlabs-tts'
  *
- * 2. Add provider configuration to lib/audio/constants.ts
- *    Example:
+ * 2. Add provider configuration to lib/audio/constants.ts // 2. 在 lib/audio/constants.ts 中添加提供商配置
+ *    Example: // 示例：
  *    'elevenlabs-tts': {
  *      id: 'elevenlabs-tts',
  *      name: 'ElevenLabs',
@@ -32,14 +37,14 @@
  *      speedRange: { min: 0.5, max: 2.0, default: 1.0 }
  *    }
  *
- * 3. Implement provider function in this file
- *    Pattern: async function generateXxxTTS(config, text): Promise<TTSGenerationResult>
- *    - Validate config and build API request
- *    - Handle API authentication (apiKey, headers)
- *    - Convert provider-specific parameters (voice, speed, format)
- *    - Return { audio: Uint8Array, format: string }
+ * 3. Implement provider function in this file // 3. 在本文件中实现提供商函数
+ *    Pattern: async function generateXxxTTS(config, text): Promise<TTSGenerationResult> // 模式：async function generateXxxTTS(config, text): Promise<TTSGenerationResult>
+ *    - Validate config and build API request // 验证配置并构建 API 请求
+ *    - Handle API authentication (apiKey, headers) // 处理 API 认证（apiKey、headers）
+ *    - Convert provider-specific parameters (voice, speed, format) // 转换提供商特定参数（voice、speed、format）
+ *    - Return { audio: Uint8Array, format: string } // 返回 { audio: Uint8Array, format: string }
  *
- *    Example:
+ *    Example: // 示例：
  *    async function generateElevenLabsTTS(
  *      config: TTSModelConfig,
  *      text: string
@@ -73,30 +78,30 @@
  *      };
  *    }
  *
- * 4. Add case to generateTTS() switch statement
- *    case 'elevenlabs-tts':
+ * 4. Add case to generateTTS() switch statement // 4. 在 generateTTS() switch 语句中添加 case
+ *    case 'elevenlabs-tts': // case 'elevenlabs-tts':
  *      return await generateElevenLabsTTS(config, text);
  *
- * 5. Add i18n translations in lib/i18n.ts
+ * 5. Add i18n translations in lib/i18n.ts // 5. 在 lib/i18n.ts 中添加 i18n 翻译
  *    providerElevenLabsTTS: { zh: 'ElevenLabs TTS', en: 'ElevenLabs TTS' }
  *
- * Error Handling Patterns:
- * - Always validate API key if requiresApiKey is true
- * - Throw descriptive errors for API failures
- * - Include response.statusText or error messages from API
- * - For client-only providers (browser-native), throw error directing to client-side usage
+ * Error Handling Patterns: // 错误处理模式：
+ * - Always validate API key if requiresApiKey is true // 如果 requiresApiKey 为 true，始终验证 API 密钥
+ * - Throw descriptive errors for API failures // 对 API 失败抛出描述性错误
+ * - Include response.statusText or error messages from API // 包含 response.statusText 或 API 的错误消息
+ * - For client-only providers (browser-native), throw error directing to client-side usage // 对于仅客户端的提供商（browser-native），抛出错误指向客户端使用
  *
- * API Call Patterns:
- * - Direct API: Use fetch with appropriate headers and body format (recommended for better encoding support)
- * - SSML: For Azure-like providers requiring SSML markup
- * - URL-based: For providers returning audio URL (download in second step)
+ * API Call Patterns: // API 调用模式：
+ * - Direct API: Use fetch with appropriate headers and body format (recommended for better encoding support) // 直接 API：使用 fetch 和适当的 headers 和 body 格式（推荐，以获得更好的编码支持）
+ * - SSML: For Azure-like providers requiring SSML markup // SSML：对于需要 SSML 标记的类似 Azure 的提供商
+ * - URL-based: For providers returning audio URL (download in second step) // 基于 URL：对于返回音频 URL 的提供商（在第二步下载）
  */
 
 import type { TTSModelConfig } from './types';
 import { TTS_PROVIDERS } from './constants';
 
 /**
- * Result of TTS generation
+ * Result of TTS generation // TTS 生成结果
  */
 export interface TTSGenerationResult {
   audio: Uint8Array;
@@ -107,8 +112,13 @@ export interface TTSGenerationResult {
  * Thrown when a TTS provider returns a rate-limit / concurrency-quota error.
  * Allows downstream consumers to distinguish rate-limit errors from other TTS failures.
  *
+ * 当 TTS 提供商返回速率限制/并发配额错误时抛出。
+ * 允许下游消费者将速率限制错误与其他 TTS 失败区分开来。
+ *
  * TODO: The API route currently catches all errors uniformly as GENERATION_FAILED.
  * This class enables future retry/backoff logic without changing the throw sites.
+ * TODO：API 路由目前统一将所有错误捕获为 GENERATION_FAILED。
+ * 此类支持未来重试/退避逻辑，而无需更改抛出站点。
  */
 export class TTSRateLimitError extends Error {
   constructor(
@@ -121,7 +131,7 @@ export class TTSRateLimitError extends Error {
 }
 
 /**
- * Generate speech using specified TTS provider
+ * Generate speech using specified TTS provider // 使用指定的 TTS 提供商生成语音
  */
 export async function generateTTS(
   config: TTSModelConfig,
@@ -132,7 +142,7 @@ export async function generateTTS(
     throw new Error(`Unknown TTS provider: ${config.providerId}`);
   }
 
-  // Validate API key if required
+  // Validate API key if required // 如果需要，验证 API 密钥
   if (provider.requiresApiKey && !config.apiKey) {
     throw new Error(`API key required for TTS provider: ${config.providerId}`);
   }
@@ -169,6 +179,8 @@ export async function generateTTS(
 
 /**
  * OpenAI TTS implementation (direct API call with explicit UTF-8 encoding)
+ *
+ * OpenAI TTS 实现（直接 API 调用，显式 UTF-8 编码）
  */
 async function generateOpenAITTS(
   config: TTSModelConfig,
@@ -177,6 +189,7 @@ async function generateOpenAITTS(
   const baseUrl = config.baseUrl || TTS_PROVIDERS['openai-tts'].defaultBaseUrl;
 
   // Use gpt-4o-mini-tts for best quality and intelligent realtime applications
+  // 使用 gpt-4o-mini-tts 以获得最佳质量和智能实时应用
   const response = await fetch(`${baseUrl}/audio/speech`, {
     method: 'POST',
     headers: {
@@ -205,6 +218,8 @@ async function generateOpenAITTS(
 
 /**
  * Azure TTS implementation (direct API call with SSML)
+ *
+ * Azure TTS 实现（直接 API 调用，使用 SSML）
  */
 async function generateAzureTTS(
   config: TTSModelConfig,
@@ -212,7 +227,7 @@ async function generateAzureTTS(
 ): Promise<TTSGenerationResult> {
   const baseUrl = config.baseUrl || TTS_PROVIDERS['azure-tts'].defaultBaseUrl;
 
-  // Build SSML
+  // Build SSML // 构建 SSML
   const rate = config.speed ? `${((config.speed - 1) * 100).toFixed(0)}%` : '0%';
   const ssml = `
     <speak version='1.0' xml:lang='zh-CN'>
@@ -245,6 +260,8 @@ async function generateAzureTTS(
 
 /**
  * GLM TTS implementation (GLM API)
+ *
+ * GLM TTS 实现（GLM API）
  */
 async function generateGLMTTS(config: TTSModelConfig, text: string): Promise<TTSGenerationResult> {
   const baseUrl = config.baseUrl || TTS_PROVIDERS['glm-tts'].defaultBaseUrl;
@@ -275,6 +292,7 @@ async function generateGLMTTS(config: TTSModelConfig, text: string): Promise<TTS
       }
     } catch {
       // If not JSON, use the text as is
+      // 如果不是 JSON，使用原始文本
     }
     throw new Error(errorMessage);
   }
@@ -288,12 +306,16 @@ async function generateGLMTTS(config: TTSModelConfig, text: string): Promise<TTS
 
 /**
  * Qwen TTS implementation (DashScope API - Qwen3 TTS Flash)
+ *
+ * Qwen TTS 实现（DashScope API - Qwen3 TTS Flash）
  */
 async function generateQwenTTS(config: TTSModelConfig, text: string): Promise<TTSGenerationResult> {
   const baseUrl = config.baseUrl || TTS_PROVIDERS['qwen-tts'].defaultBaseUrl;
 
   // Calculate speed: Qwen3 uses rate parameter from -500 to 500
   // speed 1.0 = rate 0, speed 2.0 = rate 500, speed 0.5 = rate -250
+  // 计算速度：Qwen3 使用 -500 到 500 的 rate 参数
+  // speed 1.0 = rate 0，speed 2.0 = rate 500，speed 0.5 = rate -250
   const rate = Math.round(((config.speed || 1.0) - 1.0) * 500);
 
   const response = await fetch(`${baseUrl}/services/aigc/multimodal-generation/generation`, {
@@ -308,9 +330,10 @@ async function generateQwenTTS(config: TTSModelConfig, text: string): Promise<TT
         text,
         voice: config.voice,
         language_type: 'Chinese', // Default to Chinese, can be made configurable
+        // 默认为中文，可配置
       },
       parameters: {
-        rate, // Speech rate from -500 to 500
+        rate, // Speech rate from -500 to 500 // 语速从 -500 到 500
       },
     }),
   });
@@ -322,12 +345,12 @@ async function generateQwenTTS(config: TTSModelConfig, text: string): Promise<TT
 
   const data = await response.json();
 
-  // Check for audio URL in response
+  // Check for audio URL in response // 检查响应中的音频 URL
   if (!data.output?.audio?.url) {
     throw new Error(`Qwen TTS error: No audio URL in response. Response: ${JSON.stringify(data)}`);
   }
 
-  // Download audio from URL
+  // Download audio from URL // 从 URL 下载音频
   const audioUrl = data.output.audio.url;
   const audioResponse = await fetch(audioUrl);
 
@@ -339,12 +362,14 @@ async function generateQwenTTS(config: TTSModelConfig, text: string): Promise<TT
 
   return {
     audio: new Uint8Array(arrayBuffer),
-    format: 'wav', // Qwen3 TTS returns WAV format
+    format: 'wav', // Qwen3 TTS returns WAV format // Qwen3 TTS 返回 WAV 格式
   };
 }
 
 /**
  * MiniMax TTS implementation (synchronous HTTP API)
+ *
+ * MiniMax TTS 实现（同步 HTTP API）
  */
 async function generateMiniMaxTTS(
   config: TTSModelConfig,
@@ -408,6 +433,8 @@ async function generateMiniMaxTTS(
 
 /**
  * ElevenLabs TTS implementation (direct API call with voice-specific endpoint)
+ *
+ * ElevenLabs TTS 实现（直接 API 调用，使用特定语音端点）
  */
 async function generateElevenLabsTTS(
   config: TTSModelConfig,
@@ -461,13 +488,16 @@ async function generateElevenLabsTTS(
 /**
  * Get current TTS configuration from settings store
  * Note: This function should only be called in browser context
+ *
+ * 从设置存储获取当前 TTS 配置
+ * 注意：此函数只能在浏览器上下文中调用
  */
 export async function getCurrentTTSConfig(): Promise<TTSModelConfig> {
   if (typeof window === 'undefined') {
     throw new Error('getCurrentTTSConfig() can only be called in browser context');
   }
 
-  // Lazy import to avoid circular dependency
+  // Lazy import to avoid circular dependency // 延迟导入以避免循环依赖
   const { useSettingsStore } = await import('@/lib/store/settings');
   const { ttsProviderId, ttsVoice, ttsSpeed, ttsProvidersConfig } = useSettingsStore.getState();
 
@@ -488,6 +518,8 @@ export { getAllTTSProviders, getTTSProvider, getTTSVoices } from './constants';
 
 /**
  * Doubao TTS 2.0 implementation (Volcengine Seed-TTS 2.0)
+ *
+ * Doubao TTS 2.0 实现（火山引擎 Seed-TTS 2.0）
  */
 async function generateDoubaoTTS(
   config: TTSModelConfig,
@@ -583,6 +615,8 @@ async function generateDoubaoTTS(
 
 /**
  * Escape XML special characters for SSML
+ *
+ * 转义 SSML 的 XML 特殊字符
  */
 function escapeXml(text: string): string {
   return text

@@ -5,6 +5,7 @@ import { createElement } from 'react';
 
 /**
  * Map SSE status strings to i18n keys under `actions.status.*`
+ * 将 SSE 状态字符串映射到 `actions.status.*` 下的 i18n 键
  */
 const statusKeyMap: Record<string, string> = {
   'input-streaming': 'inputStreaming',

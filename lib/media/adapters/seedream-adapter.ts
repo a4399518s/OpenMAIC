@@ -1,16 +1,21 @@
 /**
  * Seedream (ByteDance / Doubao / Ark) Image Generation Adapter
+ * Seedream（字节跳动/豆包/Ark）图像生成适配器
  *
  * Uses OpenAI-compatible synchronous API format.
+ * 使用 OpenAI 兼容的同步 API 格式。
  * Endpoint: https://ark.cn-beijing.volces.com/api/v3/images/generations
+ * 端点：https://ark.cn-beijing.volces.com/api/v3/images/generations
  *
  * Supported models:
+ * 支持的模型：
  * - doubao-seedream-5-0-260128  (latest / Lite, text2img + img2img + multi-ref + group)
  * - doubao-seedream-4-5-251128
  * - doubao-seedream-4-0-250828
  * - doubao-seedream-3-0-t2i-250415
  *
  * API docs: https://www.volcengine.com/docs/6791/1399028
+ * API 文档：https://www.volcengine.com/docs/6791/1399028
  */
 
 import type {
@@ -30,15 +35,18 @@ const DEFAULT_BASE_URL = 'https://ark.cn-beijing.volces.com';
 function resolveSeedreamSize(options: ImageGenerationOptions): string {
   if (options.width && options.height) {
     // Ensure minimum pixel count (3,686,400)
+    // 确保最小像素数 (3,686,400)
     const pixels = options.width * options.height;
     if (pixels < 3_686_400) {
       // Scale up proportionally
+      // 按比例放大
       const scale = Math.ceil(Math.sqrt(3_686_400 / pixels));
       return `${options.width * scale}x${options.height * scale}`;
     }
     return `${options.width}x${options.height}`;
   }
   // Default to 2K for quality
+  // 默认使用 2K 以保证质量
   return '2K';
 }
 
@@ -52,7 +60,9 @@ export async function testSeedreamConnectivity(
   const baseUrl = config.baseUrl || DEFAULT_BASE_URL;
   try {
     // Send a request with empty prompt — auth failure (401/403) means bad key,
+    // 发送空提示的请求 — 认证失败 (401/403) 表示密钥无效，
     // any other error (400) means key is valid but request is intentionally bad
+    // 其他任何错误 (400) 表示密钥有效但请求故意错误
     const response = await fetch(`${baseUrl}/api/v3/images/generations`, {
       method: 'POST',
       headers: {
@@ -106,6 +116,7 @@ export async function generateWithSeedream(
   const data = await response.json();
 
   // OpenAI-compatible response format: { data: [{ url, b64_json, ... }] }
+  // OpenAI 兼容的响应格式：{ data: [{ url, b64_json, ... }] }
   const imageData = data.data?.[0];
   if (!imageData) {
     throw new Error('Seedream returned empty response');

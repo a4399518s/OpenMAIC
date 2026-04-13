@@ -1,5 +1,6 @@
 /**
  * Video Generation Service -- routes to provider adapters
+ * 视频生成服务 -- 路由到提供商适配器
  */
 
 import type {
@@ -145,6 +146,7 @@ export function normalizeVideoOptions(
   const normalized = { ...options };
 
   // Duration: use first supported value if unset or unsupported
+  // 时长：未设置或不支持时使用第一个支持的值
   if (provider.supportedDurations && provider.supportedDurations.length > 0) {
     if (!normalized.duration || !provider.supportedDurations.includes(normalized.duration)) {
       normalized.duration = provider.supportedDurations[0];
@@ -152,6 +154,7 @@ export function normalizeVideoOptions(
   }
 
   // Aspect ratio: use first supported value if unset or unsupported
+  // 宽高比：未设置或不支持时使用第一个支持的值
   if (provider.supportedAspectRatios && provider.supportedAspectRatios.length > 0) {
     if (
       !normalized.aspectRatio ||
@@ -163,6 +166,7 @@ export function normalizeVideoOptions(
   }
 
   // Resolution: use first supported value if unset or unsupported
+  // 分辨率：未设置或不支持时使用第一个支持的值
   if (provider.supportedResolutions && provider.supportedResolutions.length > 0) {
     if (!normalized.resolution || !provider.supportedResolutions.includes(normalized.resolution)) {
       normalized.resolution = provider.supportedResolutions[0];

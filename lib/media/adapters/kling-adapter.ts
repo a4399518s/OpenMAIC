@@ -32,6 +32,7 @@ const JWT_EXPIRY_SECS = 1800; // 30 minutes
 
 // ---------------------------------------------------------------------------
 // JWT helper (HS256, no external deps)
+// JWT 辅助函数（HS256，无外部依赖）
 // ---------------------------------------------------------------------------
 
 function base64url(data: Buffer | string): string {
@@ -72,6 +73,7 @@ function parseApiKey(apiKey: string): { accessKey: string; secretKey: string } {
 
 // ---------------------------------------------------------------------------
 // REST types
+// REST 类型
 // ---------------------------------------------------------------------------
 
 interface KlingSubmitResponse {
@@ -102,6 +104,7 @@ interface KlingPollResponse {
 
 // ---------------------------------------------------------------------------
 // Dimension helpers
+// 尺寸辅助函数
 // ---------------------------------------------------------------------------
 
 function getDimensions(aspectRatio?: string): {
@@ -132,6 +135,7 @@ export async function testKlingConnectivity(
     const { accessKey, secretKey } = parseApiKey(config.apiKey);
     const token = generateJWT(accessKey, secretKey);
     // Use a GET to a non-existent task to validate auth
+    // 使用 GET 请求一个不存在的任务来验证认证
     const response = await fetch(`${baseUrl}/v1/videos/text2video/connectivity-test`, {
       method: 'GET',
       headers: { Authorization: `Bearer ${token}` },
@@ -151,6 +155,7 @@ export async function testKlingConnectivity(
 
 // ---------------------------------------------------------------------------
 // Submit
+// 提交
 // ---------------------------------------------------------------------------
 
 async function submitTask(
@@ -196,6 +201,7 @@ async function submitTask(
 
 // ---------------------------------------------------------------------------
 // Poll
+// 轮询
 // ---------------------------------------------------------------------------
 
 async function pollTask(
@@ -223,6 +229,7 @@ async function pollTask(
 
 // ---------------------------------------------------------------------------
 // Public entry point
+// 公共入口点
 // ---------------------------------------------------------------------------
 
 export async function generateWithKling(
